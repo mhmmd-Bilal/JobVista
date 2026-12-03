@@ -6,6 +6,8 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import Loader from "../../../components/Loader";
 import MainChartui from "../../../components/adminComponents/MainChart";
 
+import { AdminPage } from "../../../components/adminComponents/Navbar/adminNavbar";
+import { SERIES } from "../../../components/adminComponents/chartColors";
 function AdminDashboard() {
   const [AdminLoadDashboard] = useAdminLoadDashboardMutation();
   const [details, setDetails] = useState();
@@ -54,12 +56,8 @@ function AdminDashboard() {
         }),
       };
       setCurrentMonthDetails(filteredDetails);
-      if (
-        filteredDetails.users.length > 0 &&
-        filteredDetails.recruiters.length > 0 &&
-        filteredDetails.jobs.length > 0 &&
-        filteredDetails.posts.length > 0
-      ) {
+      // Show the chart if anything happened that month, not only when every category is non-empty.
+      if (Object.values(filteredDetails).some((list) => list.length > 0)) {
         setMonthAllowed(true);
         setMonthLoading(false);
       } else {
@@ -81,122 +79,84 @@ function AdminDashboard() {
     setSelectedMonth(parseInt(e.target.value));
   };
 
+  const card = "tw-rounded-2xl tw-border tw-border-solid tw-border-rule tw-bg-white";
+
   return (
     <>
       <AdminNavbar />
-      {isLoading ? (
-        <Loader />
-      ) : (
-        <div className="container" style={{ marginTop: 150 }}>
-          <div className="col-lg-12">
-            <div className="card p-4">
-              <div className="text-center mb-2">
-                <h4>Total Overview</h4>
+      <AdminPage title="Overview" subtitle="How JobVista is growing.">
+        {isLoading ? (
+          <Loader />
+        ) : (
+          <div className="tw-space-y-5">
+            <ul className="tw-m-0 tw-grid tw-list-none tw-grid-cols-2 tw-gap-4 tw-p-0 lg:tw-grid-cols-4">
+              {SERIES.map((s) => (
+                <li key={s.key} className={`${card} tw-p-5`}>
+                  <p className="tw-m-0 tw-flex tw-items-center tw-gap-2 tw-text-sm tw-font-medium tw-text-ink-soft">
+                    <span className="tw-h-2.5 tw-w-2.5 tw-rounded-full" style={{ background: s.color }} aria-hidden="true" />
+                    Total {s.label.toLowerCase()}
+                  </p>
+                  <p className="tw-m-0 tw-mt-3 tw-font-serif tw-text-4xl tw-font-medium tw-leading-none tw-text-ink">{details?.[s.key]?.length ?? 0}</p>
+                </li>
+              ))}
+            </ul>
+
+            <section className={`${card} tw-p-6`}>
+              <h2 className="tw-m-0 tw-font-sans tw-text-base tw-font-semibold">Activity by month</h2>
+              <p className="tw-m-0 tw-mt-1 tw-text-sm tw-text-ink-soft">New sign-ups, posts and jobs created each month.</p>
+              <div className="tw-mt-4">
+                <MainChartui details={details} />
               </div>
-              <div className="row">
-                <div className="col-lg-3">
-                  <div className="card text-center">
-                    <h5>Total Users</h5>
-                    <p>{details?.users.length}</p>
-                  </div>
+            </section>
+
+            <section className={`${card} tw-p-6`}>
+              <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
+                <div>
+                  <h2 className="tw-m-0 tw-font-sans tw-text-base tw-font-semibold">Month in detail</h2>
+                  <p className="tw-m-0 tw-mt-1 tw-text-sm tw-text-ink-soft">What happened in {monthNames[selectedMonth]}.</p>
                 </div>
-                <div className="col-lg-3">
-                  <div className="card text-center">
-                    <h5>Total Recruiters</h5>
-                    <p>{details?.recruiters.length}</p>
-                  </div>
-                </div>
-                <div className="col-lg-3">
-                  <div className="card text-center">
-                    <h5>Total Posts</h5>
-                    <p>{details?.posts.length}</p>
-                  </div>
-                </div>
-                <div className="col-lg-3">
-                  <div className="card text-center">
-                    <h5>Total Jobs</h5>
-                    <p>{details?.jobs.length}</p>
-                  </div>
-                </div>
-              </div>
-              <MainChartui details={details}></MainChartui>
-            </div>
-          </div>
-          <div className="col-12">
-            {monthLoading ? (
-              <Loader></Loader>
-            ) : (
-              <div className="card p-4">
-                <div className="text-center mb-2">
-                  <h4>Current Month Overview ({monthNames[selectedMonth]})</h4>
-                  <select value={selectedMonth} onChange={handleMonthChange}>
+                <label className="tw-flex tw-items-center tw-gap-2 tw-text-sm tw-text-ink-soft">
+                  Month
+                  <select
+                    value={selectedMonth}
+                    onChange={handleMonthChange}
+                    className="tw-cursor-pointer tw-rounded-lg tw-border tw-border-solid tw-border-rule tw-bg-white tw-px-3 tw-py-2 tw-text-sm tw-font-medium tw-text-ink tw-outline-none focus:tw-border-forest"
+                  >
                     {monthNames.map((month, index) => (
-                      <option key={index} value={index}>
+                      <option key={month} value={index}>
                         {month}
                       </option>
                     ))}
                   </select>
-                </div>
-
-                <div className="row">
-                  <div className="col-lg-6">
-                    {monthAllowed ? (
-                      <PieChartUi details={currentMonthDetails} />
-                    ) : (
-                      <p className="text-center">nothing to display</p>
-                    )}
-                  </div>
-                  <div className="col-lg-6 d-flex flex-column align-items-start justify-content-center">
-                    <div className="row">
-                      <div className="col-lg-6">
-                        <div
-                          className="card p-3 d-flex align-items-center justify-content-center"
-                          style={{ backgroundColor: "#0088FE" }}
-                        >
-                          <p style={{ fontWeight: 500, color: "white" }}>
-                            Number of Users: {currentMonthDetails?.users.length}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="col-lg-6">
-                        <div
-                          className="card p-3 d-flex align-items-center justify-content-center"
-                          style={{ backgroundColor: "#00C49F" }}
-                        >
-                          <p style={{ fontWeight: 500, color: "white" }}>
-                            Number of Recruiters:{" "}
-                            {currentMonthDetails?.recruiters.length}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="col-lg-6">
-                        <div
-                          className="card p-3 d-flex align-items-center justify-content-center"
-                          style={{ backgroundColor: "#FFBB28" }}
-                        >
-                          <p style={{ fontWeight: 500, color: "white" }}>
-                            Number of Posts: {currentMonthDetails?.posts.length}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="col-lg-6">
-                        <div
-                          className="card p-3 d-flex align-items-center justify-content-center"
-                          style={{ backgroundColor: "#FF8042" }}
-                        >
-                          <p style={{ fontWeight: 500, color: "white" }}>
-                            Number of Jobs: {currentMonthDetails?.jobs.length}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                </label>
               </div>
-            )}
+
+              {monthLoading ? (
+                <Loader />
+              ) : (
+                <div className="tw-mt-6 tw-grid tw-items-center tw-gap-8 md:tw-grid-cols-2">
+                  {monthAllowed ? (
+                    <PieChartUi details={currentMonthDetails} />
+                  ) : (
+                    <p className="tw-m-0 tw-py-16 tw-text-center tw-text-sm tw-text-ink-faint">No activity in {monthNames[selectedMonth]}.</p>
+                  )}
+                  <ul className="tw-m-0 tw-list-none tw-divide-y tw-divide-solid tw-divide-rule tw-p-0">
+                    {SERIES.map((s) => (
+                      <li key={s.key} className="tw-flex tw-items-center tw-justify-between tw-py-3">
+                        <span className="tw-flex tw-items-center tw-gap-3 tw-text-sm tw-text-ink">
+                          <span className="tw-h-3 tw-w-3 tw-rounded-sm" style={{ background: s.color }} aria-hidden="true" />
+                          {s.label}
+                        </span>
+                        <span className="tw-font-serif tw-text-2xl tw-font-medium tw-text-ink">{currentMonthDetails?.[s.key]?.length ?? 0}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
           </div>
-        </div>
-      )}
+        )}
+      </AdminPage>
     </>
   );
 }

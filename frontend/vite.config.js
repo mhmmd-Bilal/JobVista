@@ -11,6 +11,11 @@ export default defineConfig({
         target: 'http://localhost:4000', // Update with your EC2 instance's public IP address or domain name
         changeOrigin: true,
       },
+      // Chat sockets go through the dev server too, so they're same-origin and carry the auth cookies
+      '/socket.io': {
+        target: 'http://localhost:4000',
+        ws: true,
+      },
     },
   },
 })

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import AdminNavbar from '../../../components/adminComponents/Navbar/adminNavbar';
 import { useAdminGetIndustriesMutation, useAdminAddIndustriesMutation, useAdminEditIndustryMutation } from '../../../redux/adminSlices/adminApiSlice';
 import { toast } from 'react-toastify';
-import './Industry.css'
+import "../table.css";
 import { Table, Form as BootstrapForm } from 'react-bootstrap'
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
@@ -19,6 +19,8 @@ import 'mdb-react-ui-kit/dist/css/mdb.min.css'
 
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import 'primereact/resources/primereact.css';
+
+import BulkAddModal from "../../../components/adminComponents/BulkAddModal";
 
 function Industry() {
   const [industries, setIndustries] = useState([]);
@@ -65,23 +67,26 @@ function Industry() {
   };
 
 
-  const addIndustry = async () => {
+  const addIndustries = async (names) => {
     try {
-      const response = await AdminAddIndustry({ industryName }).unwrap()
-      toast.success('succefully added')
-      setVisible(false)
-      fetchIndustries()
+      const res = await AdminAddIndustry({ industryNames: names }).unwrap();
+      fetchIndustries();
+      return { added: res.added?.length ?? 0, skipped: res.skipped ?? [] };
     } catch (error) {
-      toast.error(error?.message || error?.data?.message)
+      // 409 means every name already existed
+      if (error?.status === 409) return { added: 0, skipped: error.data?.skipped ?? names };
+      toast.error(error?.data?.message || "Could not add industries");
+      return { added: 0, skipped: [] };
     }
-  }
+  };
+
 
   return (
     <>
       <AdminNavbar />
-      <div style={{ marginTop: '100px' }}>
+      <div className="jv-admin-head">
         <h3 className="Heading">Industry Types</h3>
-        <Button label="Add" severity="primary" raised style={{ marginLeft: '8%' }} onClick={() => setVisible(true)} />
+        <Button label="Add industries" icon="pi pi-plus" onClick={() => setVisible(true)} />
       </div>
       <div className="Table">
         <div className="d-flex align-items-center justify-content-end">
@@ -127,62 +132,15 @@ function Industry() {
 
         </Table>
 
-        <Dialog header="Add Industry" visible={visible} style={{ width: '50vw' }} onHide={() => setVisible(false)}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <div style={{ flex: 1, maxWidth: '450px', margin: '0 15px' }}>
-              <MDBCard alignment="center" className="mb-5">
-                <MDBIcon icon="fas fa-industry" className="fa-3x " />
-
-
-                <MDBCardBody>
-                  <MDBValidation
-                    noValidate
-                    className="row g-3"
-                    onSubmit={addIndustry}
-                  >
-                    <div className="col-md-12">
-                      <MDBValidationItem
-                        className="col-md-12"
-                        feedback="Please Enter Industry Name"
-                        invalid
-                      >
-                        <MDBInput
-                          label="Industry Name"
-                          type="text"
-                          name="industryName"
-                          value={industryName}
-                          onChange={(e) => setIndustryName(e.target.value)}
-                          required
-                          validation="Enter Industry Name"
-                          invalid
-                        />
-                      </MDBValidationItem>
-                    </div>
-                    <div className="col-12">
-                      <MDBBtn
-                        style={{
-                          width: '100%',
-                          borderRadius: '50px',
-                          backgroundColor: '#387F8E',
-                          color: 'white',
-                        }}
-                        className="mt-2"
-                      >
-                        Add
-                      </MDBBtn>
-                    </div>
-                  </MDBValidation>
-                </MDBCardBody>
-              </MDBCard>
-            </div>
-          </div>
-        </Dialog>
+        <BulkAddModal
+          open={visible}
+          onClose={() => setVisible(false)}
+          title="Add industries"
+          noun="industry"
+          placeholder={"Information Technology\nHealthcare\nRetail"}
+          existing={industries.map((i) => i.industryName)}
+          onSubmit={addIndustries}
+        />
 
         <Dialog header="Edit Industry" visible={editVisible} style={{ width: '50vw' }} onHide={() => setEditVisible(false)}>
           <div
@@ -226,7 +184,7 @@ function Industry() {
                         style={{
                           width: '100%',
                           borderRadius: '50px',
-                          backgroundColor: '#387F8E',
+                          backgroundColor: '#0d5c46',
                           color: 'white',
                         }}
                         className="mt-2"

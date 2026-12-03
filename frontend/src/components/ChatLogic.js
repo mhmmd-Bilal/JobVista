@@ -46,7 +46,7 @@ export const getSenderFull = (loggedUser, users) => {
     return users[0]._id === loggedUser._id ? users[1] : users[0];
 };
 
-const MAX_LENGTH = 10; // Maximum number of characters to display
+const MAX_LENGTH = 40; // characters shown in the chat list preview
 
 // Function to truncate text
 export const truncateText = (text) => {
@@ -54,18 +54,4 @@ export const truncateText = (text) => {
         return text;
     }
     return text.slice(0, MAX_LENGTH) + "...";
-};
-
-export const breakTextIntoLines = (text, wordsPerLine) => {
-    const words = text.split(" ");
-    const lines = [];
-    let currentLine = "";
-    for (let i = 0; i < words.length; i++) {
-        currentLine += words[i] + " ";
-        if ((i + 1) % wordsPerLine === 0 || i === words.length - 1) {
-            lines.push(currentLine.trim());
-            currentLine = "";
-        }
-    }
-    return lines.join("<br />");
 };

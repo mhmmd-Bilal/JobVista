@@ -1,244 +1,77 @@
-import React, { useEffect, useState } from "react";
-import "./PostJob.css";
-import "bootstrap/dist/css/bootstrap.min.css";
-import RecruiterNavbar from "../../../components/recruiterComponents/Navbar/RecruiterNavbar";
-import { Button } from "primereact/button";
-import {
-  MDBValidation,
-  MDBInput,
-  MDBCheckbox,
-  MDBBtn,
-  MDBTextArea,
-} from "mdb-react-ui-kit";
-import Select from "react-select"; // Import react-select
-import countrydata from "../../../Utils/Countries";
+import React, { useState } from "react";
+import { TextField } from "../../../components/Auth/Fields";
+import { ErrorBox, StepNav, groupTitle, chip } from "./WizardBits";
 
-import jobBanner from "../../../assets/job-banner-2.avif";
+const jobTypes = ["Freelance", "Remote", "Full-Time", "Part-Time", "Temporary", "Internship"];
 
-import "primeicons/primeicons.css";
+function FormTwo({ setActiveForm, jobType, setJobType, setDeadline, deadline, isDeadline, setIsDeadline, setDescription, description }) {
+  const [errors, setErrors] = useState([]);
 
-const jobTypes = [
-  { name: "Freelance" },
-  { name: "Remote" },
-  { name: "Full-Time" },
-  { name: "Part-Time" },
-  { name: "Temporary" },
-  { name: "Internship" },
-];
+  const toggle = (t) => setJobType(jobType.includes(t) ? jobType.filter((x) => x !== t) : [...jobType, t]);
 
-function FormTwo({
-  setActiveForm,
-  jobType,
-  setJobType,
-  setDeadline,
-  deadline,
-  isDeadline,
-  setIsDeadline,
-  setDescription,
-  description,
-}) {
-  const [notFilled, setNotFilled] = useState([]);
-
-  const toggleJobType = (selectedJobType) => {
-    if (jobType.includes(selectedJobType)) {
-      // If job type is already selected, remove it
-      setJobType(jobType.filter((type) => type !== selectedJobType));
-    } else {
-      // If job type is not selected, add it
-      setJobType([...jobType, selectedJobType]);
-    }
+  const next = () => {
+    const e = [];
+    if (jobType.length === 0) e.push("Pick at least one job type");
+    if (isDeadline === null) e.push("Say whether there's an application deadline");
+    if (isDeadline === "Yes" && (!deadline || new Date(deadline) <= new Date())) e.push("Choose a deadline in the future");
+    if (!description?.trim()) e.push("Add a job description");
+    setErrors(e);
+    if (e.length === 0) setActiveForm("third");
   };
 
-  const isMobile = window.innerWidth <= 767;
-
-  const load = async () => {
-    const currentDate = new Date();
-    const deadlineFormal = new Date(deadline)
-
-    let errors = [];
-
-    if (jobType.length === 0) {
-      errors.push("Select job type");
-    }
-
-    if (isDeadline === null) {
-      errors.push("Select any options from deadline of application");
-    }
-
-    if (isDeadline === "Yes" && (!deadline || deadlineFormal <= currentDate)) {
-      errors.push("Choose a proper future deadline");
-    }
-
-    if(description.trim() === '' || !description){
-      errors.push("add description");
-    }
-
-    if (errors.length > 0) {
-      setNotFilled(errors);
-    } else {
-      // Clear any previous errors if validation succeeds
-      setNotFilled([]);
-      // Simulate an asynchronous action with a delay
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setActiveForm("third");
-    }
-
-  };
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <>
-      <div className="col-md-12 card-body p-3">
-        <div
-          className="col-12 d-flex justify-content-between align-items-center p-5"
-          style={{ backgroundColor: "#fafafa", borderRadius: "15px" }}
-        >
-          <div className="text-bottom">
-            <h4 className="ms-3">Add Job Details</h4>
-          </div>
-          <img
-            src={jobBanner}
-            alt=""
-            style={{ width: "250px", height: "175px", opacity: 0.7 }} // Adjust the opacity value as needed
-          />
+    <div className="tw-space-y-8">
+      <fieldset className="tw-m-0 tw-border-0 tw-p-0">
+        <legend className={groupTitle}>Job type</legend>
+        <div className="tw-flex tw-flex-wrap tw-gap-2">
+          {jobTypes.map((t) => {
+            const on = jobType.includes(t);
+            return (
+              <label key={t} className={chip(on)}>
+                <input type="checkbox" className="tw-sr-only" checked={on} onChange={() => toggle(t)} />
+                <i className={`pi ${on ? "pi-check" : "pi-plus"} tw-text-[0.65rem]`} aria-hidden="true" />
+                {t}
+              </label>
+            );
+          })}
         </div>
-        <MDBValidation noValidate>
-          <div className="col-sm-12 col-md-12 mb-md-0 p-5">
-            <div className="row align-items-center">
-              <div className="col-12">
-                <label
-                  className="form-label mb-2"
-                  style={{ fontSize: "20px", fontWeight: "500" }}
-                >
-                  Job Type
-                </label>
-              </div>
-              <div className="row d-flex flex-wrap align-items-center">
-                {jobTypes.map((jobTypeObj, index) => {
-                  const isSelected = jobType.includes(jobTypeObj.name);
+      </fieldset>
 
-                  return (
-                    <div
-                      key={index}
-                      onClick={() => toggleJobType(jobTypeObj.name)}
-                      className="col-12 mb-md-0 mb-3"
-                      style={{
-                        width: "150px", // Set a specific width for each option
-                        marginLeft: "10px", // Adjust the left margin
-                        marginRight: "10px", // Adjust the right margin
-                        backgroundColor: isSelected ? "#4caf50" : "#f0f0f0",
-                        color: isSelected ? "#fff" : "#000",
-                        padding: "15px",
-                        borderRadius: "5px",
-                        cursor: "pointer",
-                      }}
-                    >
-                      {isSelected ? (
-                        <i
-                          className="pi pi-check"
-                          style={{ fontSize: "14px" }}
-                        ></i>
-                      ) : (
-                        <i
-                          className="pi pi-plus"
-                          style={{ fontSize: "14px" }}
-                        ></i>
-                      )}{" "}
-                      {jobTypeObj.name}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <hr />
-            <div className="col-12 mb-2 mt-2">
-              <label className="mb-1" style={{ fontWeight: "500" }}>
-                Is there any deadline for application?
-              </label>
-              <div class="form-check ">
-                <input
-                  class="form-check-input"
-                  type="checkbox"
-                  id="inlineCheckbox1"
-                  value="Yes"
-                  checked={isDeadline === "Yes"}
-                  onClick={() => setIsDeadline("Yes")}
-                />
-                <label class="form-check-label" for="inlineCheckbox1">
-                  Yes
-                </label>
-              </div>
-
-              <div class="form-check">
-                <input
-                  class="form-check-input"
-                  type="checkbox"
-                  id="inlineCheckbox1"
-                  value="No"
-                  checked={isDeadline === "No"}
-                  onClick={() => setIsDeadline("No")}
-                />
-                <label class="form-check-label" for="inlineCheckbox1">
-                  No
-                </label>
-              </div>
-              {isDeadline === "Yes" && (
-                <div className="col-6">
-                  <MDBInput
-                    label="set Date"
-                    type="date"
-                    required
-                    invalid
-                    value={deadline}
-                    onChange={(e) => setDeadline(e.target.value)}
-                  ></MDBInput>
-                </div>
-              )}
-            </div>
-            <div className="col-12">
-              <label className="mb-1" style={{ fontWeight: "500" }}>
-                Job Description
-              </label>
-              <MDBTextArea
-                placeholder="description"
-                rows="4"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              ></MDBTextArea>
-            </div>
-          </div>
-
-          {notFilled.length > 0 && (
-            <div
-              className="col-12 p-5 mb-2"
-              style={{ backgroundColor: "#f2f2f2", borderRadius: "20px" }}
-            >
-              <p style={{ fontWeight: "500" }}>
-                <i className="pi pi-sync"></i> There are items above that need
-                your attention to continue.
-              </p>
-              <ul>
-                {notFilled.map((error, index) => {
-                  return <li key={index}>{error}</li>;
-                })}
-              </ul>
-            </div>
+      <fieldset className="tw-m-0 tw-border-0 tw-p-0">
+        <legend className={groupTitle}>Is there an application deadline?</legend>
+        <div className="tw-flex tw-flex-wrap tw-items-end tw-gap-3">
+          {["Yes", "No"].map((v) => (
+            <label key={v} className={chip(isDeadline === v)}>
+              <input type="radio" name="has-deadline" className="tw-sr-only" checked={isDeadline === v} onChange={() => setIsDeadline(v)} />
+              {v}
+            </label>
+          ))}
+          {isDeadline === "Yes" && (
+            <TextField label="Deadline" type="date" min={today} value={deadline} onChange={(e) => setDeadline(e.target.value)} className="tw-w-56" />
           )}
-          <div className="d-flex align-items-center justify-content-between p-1">
-            <Button
-              label="Back"
-              icon="pi pi-angle-left"
-              iconPos="left"
-              style={{ borderRadius: "20px" }}
-              raised
-              onClick={() => setActiveForm("first")}
-            />
-            <MDBBtn onClick={() => load()}>
-              Continue <i className="pi pi-angle-right"></i>
-            </MDBBtn>
-          </div>
-        </MDBValidation>
+        </div>
+      </fieldset>
+
+      <div>
+        <label htmlFor="job-desc" className={`${groupTitle} tw-block`}>
+          Job description
+        </label>
+        <textarea
+          id="job-desc"
+          rows={9}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="What will this person do? What will they learn? What makes your team a good place to start?"
+          className="tw-block tw-w-full tw-resize-y tw-rounded-lg tw-border tw-border-solid tw-border-rule tw-bg-white tw-p-4 tw-text-[0.95rem] tw-leading-relaxed tw-text-ink tw-outline-none placeholder:tw-text-ink-faint focus:tw-border-forest focus:tw-ring-4 focus:tw-ring-forest/10"
+        />
+        <p className="tw-m-0 tw-mt-1.5 tw-text-right tw-text-xs tw-text-ink-faint">{description.length} characters</p>
       </div>
-    </>
+
+      <ErrorBox errors={errors} />
+      <StepNav onBack={() => setActiveForm("first")} onNext={next} />
+    </div>
   );
 }
 

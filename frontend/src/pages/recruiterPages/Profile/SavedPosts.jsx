@@ -5,6 +5,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "primeicons/primeicons.css";
 import { Button } from "primereact/button";
 
+import SectionTitle, { EmptyState } from "../../../components/Profile/SectionTitle";
 import Loader from "../../../components/Loader.jsx";
 import { useRecruiterListSavedPostsMutation } from "../../../redux/recruiterSlices/recruiterApiSlices.js";
 import SavedPostCard from "../../../components/recruiterComponents/RecruiterSavedPostCard/SavedPostCard.jsx";
@@ -35,34 +36,16 @@ function SavedPosts({ activeTab }) {
   };
 
   return (
-    <>
-      <div
-        className={`tab-pane ${activeTab === "saved-posts" ? "active" : ""}`}
-        id="saved-posts"
-      >
-        {isLoading ? (
-          <Loader></Loader>
-        ) : (
-          <div className="row">
-            {posts.length > 0 ? (
-              <>
-                {posts.map((postDetails, index) => (
-                  <div className="card">
-                    <SavedPostCard
-                      postDetails={postDetails}
-                      key={index}
-                      loadPosts={loadPosts}
-                    ></SavedPostCard>
-                  </div>
-                ))}
-              </>
-            ) : (
-              <p className="text-center">No Saved Posts</p>
-            )}
-          </div>
-        )}
-      </div>
-    </>
+    <div>
+      <SectionTitle title="Saved posts" hint="Posts you bookmarked from your feed." />
+      {isLoading ? (
+        <Loader></Loader>
+      ) : posts.length > 0 ? (
+        posts.map((postDetails, index) => <SavedPostCard postDetails={postDetails} key={postDetails._id || index} loadPosts={loadPosts} />)
+      ) : (
+        <EmptyState icon="pi-bookmark" title="No saved posts" body="Use the bookmark on any post to keep it here." />
+      )}
+    </div>
   );
 }
 

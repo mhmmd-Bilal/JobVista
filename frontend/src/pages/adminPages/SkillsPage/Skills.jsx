@@ -8,7 +8,7 @@ import {
   useAdminUnlistSkillMutation,
 } from "../../../redux/adminSlices/adminApiSlice";
 import { toast } from "react-toastify";
-import "./Skills.css";
+import "../table.css";
 import { Table, Form as BootstrapForm } from "react-bootstrap";
 import { Button } from "primereact/button";
 import { Dialog } from "primereact/dialog";
@@ -26,6 +26,7 @@ import "mdb-react-ui-kit/dist/css/mdb.min.css";
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primereact/resources/primereact.css";
 
+import BulkAddModal from "../../../components/adminComponents/BulkAddModal";
 function Skills() {
   const [skills, setSkills] = useState([]);
   const [visible, setVisible] = useState(false);
@@ -66,7 +67,6 @@ function Skills() {
       if (response.success) {
         toast.success("edited successfully");
         setEditedSkill("");
-        setIndustryId("");
         setEditVisible(false);
       } else {
         toast.error("failed to edit skill");
@@ -104,32 +104,28 @@ function Skills() {
     }
   };
 
-  const addSkill = async () => {
+  const addSkills = async (names) => {
     try {
-      const response = await AdminAddSkill({ skill }).unwrap();
-      if (response.success) {
-        toast.success(response.message);
-        setSkill("");
-        setVisible(false);
-      } else {
-        toast.success(response.message);
-      }
+      const res = await AdminAddSkill({ skills: names }).unwrap();
       fetchSkills();
+      return { added: res.added?.length ?? 0, skipped: res.skipped ?? [] };
     } catch (error) {
-      toast.error(error?.message || error?.data?.message);
+      toast.error(error?.data?.message || "Could not add skills");
+      return { added: 0, skipped: [] };
     }
   };
+
 
   return (
     <>
       <AdminNavbar />
-      <div style={{ marginTop: "100px" }}>
+      <div className="jv-admin-head">
         <h3 className="Heading">Skills</h3>
         <Button
-          label="Add"
+          label="Add skills"
+          icon="pi pi-plus"
           severity="primary"
           raised
-          style={{ marginLeft: "8%" }}
           onClick={() => setVisible(true)}
         />
       </div>
@@ -155,7 +151,7 @@ function Skills() {
           <Table striped bordered hover responsive>
             <thead>
               <tr>
-                <th>Industry</th>
+                <th>Skill</th>
                 <th className="text-end">Actions</th>
               </tr>
             </thead>
@@ -205,66 +201,15 @@ function Skills() {
           <h4 className="text-center">No Skills added</h4>
         )}
 
-        <Dialog
-          header="Add Skills"
-          visible={visible}
-          style={{ width: "50vw" }}
-          onHide={() => setVisible(false)}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <div style={{ flex: 1, maxWidth: "450px", margin: "0 15px" }}>
-              <MDBCard alignment="center" className="mb-5">
-                <MDBIcon icon="fas fa-industry" className="fa-3x " />
-
-                <MDBCardBody>
-                  <MDBValidation
-                    noValidate
-                    className="row g-3"
-                    onSubmit={addSkill}
-                  >
-                    <div className="col-md-12">
-                      <MDBValidationItem
-                        className="col-md-12"
-                        feedback="Please Enter any Skill"
-                        invalid
-                      >
-                        <MDBInput
-                          label="Skill"
-                          type="text"
-                          name="industryName"
-                          value={skill}
-                          onChange={(e) => setSkill(e.target.value)}
-                          required
-                          validation="Enter any Skill"
-                          invalid
-                        />
-                      </MDBValidationItem>
-                    </div>
-                    <div className="col-12">
-                      <MDBBtn
-                        style={{
-                          width: "100%",
-                          borderRadius: "50px",
-                          backgroundColor: "#387F8E",
-                          color: "white",
-                        }}
-                        className="mt-2"
-                      >
-                        Add
-                      </MDBBtn>
-                    </div>
-                  </MDBValidation>
-                </MDBCardBody>
-              </MDBCard>
-            </div>
-          </div>
-        </Dialog>
+        <BulkAddModal
+          open={visible}
+          onClose={() => setVisible(false)}
+          title="Add skills"
+          noun="skill"
+          placeholder={"JavaScript, React, Customer service\nExcel"}
+          existing={skills.map((s) => s.skill)}
+          onSubmit={addSkills}
+        />
 
         <Dialog
           header="edit Skill"
@@ -312,7 +257,7 @@ function Skills() {
                         style={{
                           width: "100%",
                           borderRadius: "50px",
-                          backgroundColor: "#387F8E",
+                          backgroundColor: "#0d5c46",
                           color: "white",
                         }}
                         className="mt-2"

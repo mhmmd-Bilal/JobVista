@@ -26,6 +26,10 @@ import { Chip } from "primereact/chip";
 import { toast } from "react-toastify";
 import { RadioButton } from "primereact/radiobutton";
 
+import Modal from "../../../components/UI/Modal";
+import { TextField, SelectField, primaryBtn, secondaryBtn } from "../../../components/Auth/Fields";
+import { EmptyState } from "../../../components/Profile/SectionTitle";
+
 function MyJobs() {
   const navigate = useNavigate();
 
@@ -80,7 +84,7 @@ function MyJobs() {
   const filterLocation = async (e) => {
     setSelectedCity(e.target.value);
     try {
-      if (e.target.value.name === "all") {
+      if (!e.target.value || e.target.value.name === "all") {
         fetchJobs();
       } else {
         const locationResult = await recruiterFilterLocation({
@@ -117,8 +121,9 @@ function MyJobs() {
       }).unwrap();
       console.log(responseData);
       if (responseData.status) {
-        toast.success("job post edited successfully");
+        toast.success("Job updated");
         setShowModal(false);
+        fetchJobs();
       }
     } catch (error) {
       console.log(error?.data?.message || error?.data);
@@ -129,196 +134,148 @@ function MyJobs() {
     return <Loader></Loader>;
   }
 
+  const statusOf = (job) =>
+    job.recruited
+      ? ["Closed", "tw-bg-paper-deep tw-text-ink-soft"]
+      : new Date(job.deadline) <= new Date()
+      ? ["Deadline passed", "tw-bg-brass-light tw-text-[#9a3a17]"]
+      : ["Open", "tw-bg-forest-light tw-text-forest"];
+
   return (
     <>
-      <RecruiterNavbar></RecruiterNavbar>
-      <link
-        href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
-        rel="stylesheet"
-      />
-      <div className="container pt-5">
-        <div className="row">
-          <div className="col-md-12 mt-4 mt-sm-0 d-flex flex-column align-items-end justify-content-end p-2">
-            <div className="d-flex mb-2">
-              <div>
-                <Button
-                  label="Post Job"
-                  severity="success"
-                  onClick={() => navigate("/createJob")}
-                  raised
-                  style={{ borderRadius: "10px" }}
-                />
-              </div>
-              <div className="flex me-3">
-                <Dropdown
-                  optionLabel="name"
-                  placeholder="Select a City"
-                  className="w-full md:w-14rem"
-                  value={selectedCity}
-                  onChange={(e) => filterLocation(e)}
-                  options={countryData}
-                />
-              </div>
+      <RecruiterNavbar />
+      <main className="jv-page">
+        <div className="tw-mx-auto tw-max-w-5xl tw-px-4 sm:tw-px-5">
+          <div className="tw-flex tw-flex-wrap tw-items-end tw-justify-between tw-gap-4">
+            <div>
+              <h1 className="tw-m-0 tw-font-serif tw-text-4xl tw-font-medium">My jobs</h1>
             </div>
+            <button type="button" onClick={() => navigate("/createJob")} className={`${primaryBtn} !tw-w-auto !tw-px-5 !tw-py-2.5`}>
+              <i className="pi pi-plus tw-text-xs" aria-hidden="true" /> Post a job
+            </button>
+          </div>
 
-            <div className="text-end me-2">
-              <span className="p-input-icon-left">
-                <i className="pi pi-search" />
-                <InputText
-                  placeholder="Search"
-                  value={searchTerm}
-                  onChange={handleChange}
-                />
-              </span>
-            </div>
+          <div className="tw-mt-6 tw-grid tw-gap-3 sm:tw-grid-cols-[1fr_240px]">
+            <label className="tw-flex tw-items-center tw-gap-2 tw-rounded-lg tw-border tw-border-solid tw-border-rule tw-bg-white tw-px-3">
+              <i className="pi pi-search tw-text-sm tw-text-ink-faint" aria-hidden="true" />
+              <span className="tw-sr-only">Search your jobs</span>
+              <input value={searchTerm} onChange={handleChange} placeholder="Search by role" className="tw-w-full tw-border-0 tw-bg-transparent tw-py-3 tw-text-[0.95rem] tw-outline-none" />
+            </label>
+            <SelectField options={countryData} value={selectedCity} onChange={(o) => filterLocation({ target: { value: o } })} placeholder="All locations" />
+          </div>
+
+          <div className="tw-mt-6">
+            {myJobs?.length > 0 ? (
+              <ul className="tw-m-0 tw-list-none tw-space-y-3 tw-p-0">
+                {myJobs.map((job) => {
+                  const [label, tone] = statusOf(job);
+                  return (
+                    <li key={job._id} className="tw-flex tw-flex-col tw-gap-4 tw-rounded-2xl tw-border tw-border-solid tw-border-rule tw-bg-white tw-p-5 sm:tw-flex-row sm:tw-items-center">
+                      <div className="tw-min-w-0 tw-flex-1">
+                        <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+                          <h2 className="tw-m-0 tw-font-serif tw-text-xl tw-font-medium">{job.jobRole}</h2>
+                          <span className={`tw-rounded-full tw-px-2.5 tw-py-0.5 tw-text-xs tw-font-semibold ${tone}`}>{label}</span>
+                        </div>
+                        <p className="tw-m-0 tw-mt-1.5 tw-text-sm tw-text-ink-faint">
+                          {job.company} · {job.location} · posted {new Date(job.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="tw-flex tw-items-center tw-gap-5">
+                        <div className="tw-text-right">
+                          <p className="tw-m-0 tw-font-serif tw-text-2xl tw-font-medium tw-leading-none">{job.applicationCount ?? 0}</p>
+                          <p className="tw-m-0 tw-mt-1 tw-text-xs tw-text-ink-faint">applicants</p>
+                        </div>
+                        <div className="tw-flex tw-gap-2">
+                          {!job.recruited && (
+                            <button type="button" onClick={() => handleJobClick(job._id)} className={`${secondaryBtn} !tw-w-auto !tw-px-4 !tw-py-2 !tw-text-sm`}>
+                              Edit
+                            </button>
+                          )}
+                          <button type="button" onClick={() => navigate(`/viewApplications/${job._id}`)} className={`${primaryBtn} !tw-w-auto !tw-px-4 !tw-py-2 !tw-text-sm`}>
+                            Applicants
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <EmptyState
+                icon="pi-briefcase"
+                title={searchTerm ? "No jobs match your search" : "No jobs posted yet"}
+                body={searchTerm ? undefined : "Post your first opening and applicants will appear here."}
+                action={
+                  !searchTerm && (
+                    <button type="button" onClick={() => navigate("/createJob")} className={`${primaryBtn} !tw-w-auto !tw-px-5 !tw-py-2.5`}>
+                      Post a job
+                    </button>
+                  )
+                }
+              />
+            )}
           </div>
         </div>
-        {myJobs?.length > 0 ? (
-          <>
-            {myJobs.map((job, index) => (
-              <div
-                className="col-lg-12 col-md-12 col-12 mt-4 pt-2"
-                key={index}
-                onClick={() => (job.recruited ? null : handleJobClick(job._id))}
-                style={{ cursor: "pointer" }}
-              >
-                <div className="card border-0 bg-light rounded shadow">
-                  <div className="card-body d-flex align-items-center justify-content-between">
-                    <div>
-                      <span className="d-flex align-items-center">
-                        <h5 className="me-2">{job.jobRole}</h5>
-                        {new Date(job.deadline) <= new Date() &&
-                        job.recruited ? (
-                          <Chip label="recruiting ended" />
-                        ) : (
-                          <Chip label="still recruiting" />
-                        )}
-                      </span>
-                      <div className="mt-3">
-                        <span className="text-muted d-block">
-                          <i className="fa fa-home" aria-hidden="true"></i>{" "}
-                          <a href="#/" target="_blank" className="text-muted">
-                            {job.company}
-                          </a>
-                        </span>
-                        <span className="text-muted d-block">
-                          <i
-                            className="fa fa-map-marker"
-                            aria-hidden="true"
-                          ></i>{" "}
-                          {job.location}
-                        </span>
-                        <span className="text-muted d-block">
-                          Created Date:{" "}
-                          {new Date(job.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <div className="mt-3">
-                        <Button
-                          label="View Details"
-                          severity="success"
-                          className="me-3"
-                          raised
-                          style={{ borderRadius: "10px" }}
-                          onClick={() =>
-                            navigate(`/viewApplications/${job._id}`)
-                          }
-                        />
-                      </div>
-                    </div>
-                    <div className="d-none d-md-flex align-items-center justify-content-end">
-                      <div>
-                        <span className="text-muted d-block">
-                          Total Applicants: {job.applicationCount}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </>
-        ) : (
-          <>
-            <div className="text-center">
-              <p>No Job Posts Yet</p>
-            </div>
-          </>
-        )}
-      </div>
+      </main>
 
-      <Dialog
-        header="edit job"
-        visible={showModal}
-        position={position}
-        style={{ width: "50vw" }}
-        onHide={() => setShowModal(false)}
-        draggable={false}
-        resizable={false}
+      <Modal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title="Edit job"
+        footer={
+          <div className="tw-flex tw-justify-end tw-gap-2">
+            <button type="button" onClick={() => setShowModal(false)} className={`${secondaryBtn} !tw-w-auto !tw-px-5 !tw-py-2.5`}>
+              Cancel
+            </button>
+            <button type="button" onClick={() => editJob(selectedJob)} className={`${primaryBtn} !tw-w-auto !tw-px-6 !tw-py-2.5`}>
+              Save changes
+            </button>
+          </div>
+        }
       >
-        <div className="card d-flex align-items-center justify-content-center p-3">
-          <div className="row">
-            <div className="col-lg-6">
-              <InputText
-                value={jobRole}
-                onChange={(e) => setJobRole(e.target.value)}
-              />
-            </div>
-            <div className="col-lg-6">
-              <InputNumber
-                inputId="integeronly"
-                value={openings}
-                onValueChange={(e) => setOpenings(e.value)}
-              />
-            </div>
-            <div className="col-lg-12 mt-3">
-              <InputTextarea
-                id="username"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={5}
-                cols={30}
-                style={{ border: "1px solid #b3b3b3" }}
-              />
-            </div>
-            <div className="col-lg-12 mb-2 d-flex flex-column">
-              do you want to end recruiting
-              <div className="flex align-items-center">
-                <RadioButton
-                  inputId="ingredient1"
-                  name="Yes"
-                  value="Yes"
-                  onChange={(e) => setChecked(e.value)}
-                  checked={checked === "Yes"}
-                />
-                <label htmlFor="ingredient1" className="ml-2">
-                  Yes
-                </label>
-              </div>
-              <div className="flex align-items-center">
-                <RadioButton
-                  inputId="ingredient2"
-                  name="No"
-                  value="No"
-                  onChange={(e) => setChecked(e.value)}
-                  checked={checked === "No"}
-                />
-                <label htmlFor="ingredient2" className="ml-2">
-                  No
-                </label>
-              </div>
-            </div>
+        <div className="tw-space-y-4">
+          <div className="tw-grid tw-gap-4 sm:tw-grid-cols-[2fr_1fr]">
+            <TextField label="Role" value={jobRole} onChange={(e) => setJobRole(e.target.value)} />
+            <TextField
+              label="Openings"
+              type="number"
+              min="1"
+              value={openings ?? ""}
+              onChange={(e) => setOpenings(e.target.value === "" ? undefined : Number(e.target.value))}
+            />
           </div>
-          <Button
-            label="submit"
-            type="button"
-            onClick={() => {
-              editJob(selectedJob);
-            }}
-          ></Button>
+          <div>
+            <label htmlFor="edit-desc" className="tw-mb-1.5 tw-block tw-text-[0.8rem] tw-font-semibold tw-text-ink">
+              Description
+            </label>
+            <textarea
+              id="edit-desc"
+              rows={6}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="tw-block tw-w-full tw-resize-y tw-rounded-lg tw-border tw-border-solid tw-border-rule tw-p-3 tw-text-[0.95rem] tw-leading-relaxed tw-outline-none focus:tw-border-forest focus:tw-ring-4 focus:tw-ring-forest/10"
+            />
+          </div>
+          <fieldset className="tw-m-0 tw-border-0 tw-p-0">
+            <legend className="tw-mb-2 tw-p-0 tw-text-[0.8rem] tw-font-semibold tw-text-ink">Stop accepting applications?</legend>
+            <div className="tw-flex tw-flex-wrap tw-gap-2">
+              {["No", "Yes"].map((v) => (
+                <label
+                  key={v}
+                  className={`tw-cursor-pointer tw-rounded-lg tw-border tw-border-solid tw-px-4 tw-py-2 tw-text-sm tw-font-medium ${
+                    checked === v ? "tw-border-forest tw-bg-forest-light tw-text-forest" : "tw-border-rule tw-text-ink-soft hover:tw-border-ink"
+                  }`}
+                >
+                  <input type="radio" name="close-job" value={v} checked={checked === v} onChange={() => setChecked(v)} className="tw-sr-only" />
+                  {v === "Yes" ? "Yes, close this job" : "No, keep it open"}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </div>
-      </Dialog>
+      </Modal>
     </>
   );
 }
+
 export default MyJobs;

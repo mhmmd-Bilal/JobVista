@@ -117,7 +117,7 @@ const googleRegister = asyncHandler(async (req, res) => {
     const images = req.file && req.file.filename;
 
     const userExists = await users.findOne({ email });
-    if (userExists.isBlocked) {
+    if (userExists?.isBlocked) {
         return res.json({status : false})
     }
     else {

@@ -27,6 +27,9 @@ import {
 import countrydata from "../../../Utils/Countries";
 import highestEducation from "../../../Utils/Educations";
 
+import { TextField, SelectField, PasswordField, primaryBtn, secondaryBtn } from "../../../components/Auth/Fields";
+import SectionTitle from "../../../components/Profile/SectionTitle";
+
 function Settings({ activeTab, profileData , forChildComponents}) {
   const [CurrPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -38,18 +41,11 @@ function Settings({ activeTab, profileData , forChildComponents}) {
     profileData.title ? profileData.title : ""
   );
   const { userData } = useSelector((state) => state.auth);
-  const [location, setLocation] = useState(
-    profileData.location ? profileData.location : ""
-  );
-  const [gender, Setgender] = useState(
-    profileData.gender ? profileData.gender : ""
-  );
-  const [industry, setIndustry] = useState(
-    profileData.industryType ? profileData.industryType : ""
-  );
-  const [education, setEducation] = useState(
-    profileData.education ? profileData.education : ""
-  );
+  // Server reads location.name, gender.name, education.name and industry._id, so keep these as objects.
+  const [location, setLocation] = useState(profileData.location ? { name: profileData.location } : null);
+  const [gender, Setgender] = useState(profileData.gender ? { name: profileData.gender } : null);
+  const [industry, setIndustry] = useState(profileData.industryType ? { _id: profileData.industryType } : null);
+  const [education, setEducation] = useState(profileData.education ? { name: profileData.education } : null);
   const [industries, setIndustries] = useState([]);
 
   const [countries, setCountries] = useState([]);
@@ -111,6 +107,8 @@ function Settings({ activeTab, profileData , forChildComponents}) {
     const mobileRegex = /^\d{10}$/;
     if (!mobileRegex.test(mobile)) {
       toast.error("Invalid mobile number. Please enter a 10-digit number");
+    } else if (!location || !gender || !industry || !education) {
+      toast.error("Please fill in country, gender, industry and education.");
     } else {
       const responseFromApiCall = await addDetails({
         id: profileData._id,
@@ -124,7 +122,7 @@ function Settings({ activeTab, profileData , forChildComponents}) {
       if (responseFromApiCall) {
         toast.success("profile updated");
         dispatch(setCredentials(responseFromApiCall));
-        forChildComponents();
+        forChildComponents?.();
       }
     }
   };
@@ -185,175 +183,54 @@ function Settings({ activeTab, profileData , forChildComponents}) {
     }
   };
 
+  const industryValue = industries.find((i) => i._id === industry?._id) || (industry?.industryName ? industry : null);
+
   return (
-    <>
-      <div
-        className={`tab-pane ${activeTab === "settings" ? "active" : ""}`}
-        id="settings"
+    <div className="tw-space-y-10">
+      <form onSubmit={submitDetails} noValidate>
+        <SectionTitle title="Profile details" hint="Shown to recruiters when you apply." />
+        <div className="tw-grid tw-gap-4 sm:tw-grid-cols-2">
+          <TextField label="Mobile" type="tel" inputMode="numeric" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))} />
+          <TextField label="Current title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <SelectField label="Country" options={countrydata} value={location} onChange={setLocation} placeholder="Search countries" />
+          <SelectField label="Industry" options={industries} getLabel={(o) => o.industryName} value={industryValue} onChange={setIndustry} placeholder="Search industries" />
+          <SelectField label="Gender" options={genderOptions} value={gender} onChange={Setgender} placeholder="Select" />
+          <SelectField label="Highest education" options={highestEducation} value={education} onChange={setEducation} placeholder="Select" />
+        </div>
+        <button type="submit" className={`${primaryBtn} tw-mt-5 !tw-w-auto !tw-px-6 !tw-py-2.5`}>
+          Save details
+        </button>
+      </form>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleChangePassword();
+        }}
+        noValidate
+        className="tw-border-0 tw-border-t tw-border-solid tw-border-rule tw-pt-8"
       >
-        <h6>ACCOUNT SETTINGS</h6>
-        <hr />
-        <MDBCard className="mb-5">
-          <MDBCardBody>
-            <h6>edit or add profile details</h6>
-            <MDBValidation
-              onSubmit={submitDetails}
-              noValidate
-              className="row g-3"
-            >
-              <div className="col-md-6">
-                <MDBValidationItem className="col-md-12">
-                  <MDBInput
-                    label="Mobile"
-                    type="tel"
-                    name="mobile"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    required
-                    validation="Please provide your mobile number"
-                    invalid
-                  />
-                </MDBValidationItem>
-              </div>
-              <div className="col-md-6">
-                <MDBInput
-                  label="title"
-                  type="text"
-                  name="title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="col-md-6">
-                <Dropdown
-                  value={location}
-                  onChange={(e) => setLocation(e.value)}
-                  options={countries}
-                  optionLabel="name"
-                  placeholder="Select a Country"
-                  filter
-                  valueTemplate={selectedCountryTemplate}
-                  itemTemplate={countryOptionTemplate}
-                  className="w-100"
-                />
-              </div>
-              <div className="col-md-6">
-                <Dropdown
-                  value={industry}
-                  onChange={(e) => setIndustry(e.value)}
-                  options={industries}
-                  optionLabel="name"
-                  placeholder="Select industry Type"
-                  filter
-                  valueTemplate={selectedIndustryTemplate}
-                  itemTemplate={IndustryOptionTemplate}
-                  className="w-100"
-                />
-              </div>
-              <div className="col-md-6">
-                <Dropdown
-                  value={gender}
-                  onChange={(e) => Setgender(e.value)}
-                  options={genderOptions}
-                  optionLabel="name"
-                  placeholder="Select gender"
-                  filter
-                  valueTemplate={selectedCountryTemplate}
-                  itemTemplate={countryOptionTemplate}
-                  className="w-100"
-                />
-              </div>
-              <div className="col-md-6">
-                <Dropdown
-                  value={education}
-                  onChange={(e) => setEducation(e.value)}
-                  options={highestEducations}
-                  optionLabel="name"
-                  placeholder="Select Highest Education"
-                  filter
-                  valueTemplate={selectedCountryTemplate}
-                  itemTemplate={countryOptionTemplate}
-                  className="w-100"
-                />
-              </div>
-              <div className="col-12">
-                <MDBBtn
-                  type="submit"
-                  style={{
-                    width: "100%",
-                    borderRadius: "50px",
-                    backgroundColor: "#387F8E",
-                    color: "white",
-                  }}
-                  className="mt-2"
-                >
-                  Continue
-                </MDBBtn>
-              </div>
-            </MDBValidation>
-          </MDBCardBody>
-          <p style={{ textAlign: "center" }}></p>
-        </MDBCard>
-        <form>
-          <div class="form-group">
-            <label for="username" className="mb-2">
-              Change Password
-            </label>
-            <div className="form-group mb-2">
-              <input
-                type="password"
-                class="form-control"
-                id="username"
-                aria-describedby="usernameHelp"
-                placeholder="Enter old password"
-                value={CurrPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-            </div>
-            <div className="form-group mb-2">
-              <input
-                type="password"
-                class="form-control"
-                id="username1"
-                aria-describedby="usernameHelp"
-                placeholder="Enter new password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-            </div>
-            <div className="form-group mb-2">
-              <input
-                type="password"
-                class="form-control"
-                id="username2"
-                aria-describedby="usernameHelp"
-                placeholder="Confirm new password"
-                value={confirmNewPass}
-                onChange={(e) => setConfirmNewPass(e.target.value)}
-              />
-            </div>
-            <div className="d-flex justify-content-end">
-              <button
-                className="btn btn-success"
-                type="button"
-                onClick={() => handleChangePassword()}
-              >
-                change password
-              </button>
-            </div>
-          </div>
-          <hr />
-          <button
-            class="btn btn-danger"
-            type="button"
-            onClick={() => logoutUser()}
-          >
-            Logout
-          </button>
-        </form>
+        <SectionTitle title="Password" hint="Use at least 8 characters." />
+        <div className="tw-grid tw-gap-4 sm:tw-grid-cols-3">
+          <PasswordField label="Current password" autoComplete="current-password" value={CurrPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+          <PasswordField label="New password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+          <PasswordField label="Confirm new password" autoComplete="new-password" value={confirmNewPass} onChange={(e) => setConfirmNewPass(e.target.value)} />
+        </div>
+        <button type="submit" className={`${secondaryBtn} tw-mt-5 !tw-w-auto !tw-px-6 !tw-py-2.5`}>
+          Change password
+        </button>
+      </form>
+
+      <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-4 tw-rounded-xl tw-border tw-border-solid tw-border-rule tw-bg-paper-deep/60 tw-p-5">
+        <div>
+          <p className="tw-m-0 tw-font-semibold tw-text-ink">Sign out</p>
+          <p className="tw-m-0 tw-mt-0.5 tw-text-sm tw-text-ink-soft">End your session on this device.</p>
+        </div>
+        <button type="button" onClick={() => logoutUser()} className="tw-cursor-pointer tw-rounded-lg tw-border tw-border-solid tw-border-[#f1c7c2] tw-bg-white tw-px-5 tw-py-2.5 tw-text-sm tw-font-semibold tw-text-[#b42318] hover:tw-bg-[#fdecea]">
+          Sign out
+        </button>
       </div>
-    </>
+    </div>
   );
 }
 

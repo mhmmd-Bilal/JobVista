@@ -1,24 +1,13 @@
-import { Spinner } from 'react-bootstrap'
+import React from "react";
 
-const Loader = () => {
-  const loaderContainerStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100vh', // Adjust as needed
-    
-  }
+const Loader = () => (
+  <div role="status" aria-live="polite" className="tw-flex tw-min-h-[60vh] tw-flex-col tw-items-center tw-justify-center tw-gap-4">
+    <span className="tw-relative tw-flex tw-h-10 tw-w-10 tw-items-center tw-justify-center">
+      <span className="tw-absolute tw-inset-0 tw-animate-spin tw-rounded-full tw-border-[3px] tw-border-solid tw-border-rule tw-border-t-forest" />
+      <span className="tw-h-2.5 tw-w-2.5 tw-rotate-45 tw-bg-brass" />
+    </span>
+    <span className="tw-text-sm tw-text-ink-faint">Loading…</span>
+  </div>
+);
 
-  return (
-    <div style={loaderContainerStyle}>
-      <Spinner animation="border" variant="primary" />
-      <Spinner animation="grow" variant="danger" />
-      <Spinner animation="grow" variant="warning" />
-      <Spinner animation="grow" variant="info" />
-      <Spinner animation="grow" variant="light" />
-      <Spinner animation="grow" variant="dark" />
-    </div>
-  )
-}
-
-export default Loader
+export default Loader;

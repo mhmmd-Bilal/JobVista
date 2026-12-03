@@ -44,8 +44,10 @@ function ListApplicants() {
       setJobDetails(responseData.jobDetails);
       setApplications(responseData.applications);
       setFilteredApplications(responseData.applications);
-      fetchResume(responseData.applications[0]);
       setIsLoading(false);
+      // A job with no applicants has nothing to open.
+      if (responseData.applications?.length) await fetchResume(responseData.applications[0]);
+      else setSelectedApplicant(null);
     } catch (error) {
       console.log(error?.data?.message || error?.message);
     }
@@ -59,8 +61,8 @@ function ListApplicants() {
       const filteredApps = applications.filter((application) => {
         const fullName =
           `${application.ownerDetails.firstName} ${application.ownerDetails.lastName}`.toLowerCase();
-        const email = application.ownerDetails.email.toLowerCase();
-        const title = application.ownerDetails.title.toString().toLowerCase();
+        const email = String(application.ownerDetails.email ?? "").toLowerCase();
+        const title = String(application.ownerDetails.title ?? "").toLowerCase();
         const createdDate = new Date(application.createdAt)
           .toLocaleDateString()
           .toLowerCase();
@@ -124,7 +126,11 @@ function ListApplicants() {
         status: e,
         applicationId,
       });
-      fetchDetails();
+      // Refresh the list, then stay on the applicant whose status just changed.
+      const responseData = await recruiterViewJobDetails({ jobId }).unwrap();
+      setApplications(responseData.applications);
+      setFilteredApplications(responseData.applications);
+      await fetchResume({ _id: applicationId });
     } catch (error) {
       console.log(error?.data?.message || error?.message);
     }
@@ -145,66 +151,55 @@ function ListApplicants() {
 
   return (
     <>
-      <RecruiterNavbar></RecruiterNavbar>
-      <link
-        href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
-        rel="stylesheet"
-      />
-      <div className="container pt-4" style={{ marginTop: "90px" }}>
-        <div className="row">
-          <div className="col-md-12 mt-4 mt-sm-0 d-flex flex-column align-items-end justify-content-end p-2">
-            <div className="d-flex mb-2">
-              <div>
-                <Button
-                  label="Post Job"
-                  severity="success"
-                  raised
-                  style={{ borderRadius: "10px" }}
-                  onClick={() => navigate("/createJob")}
-                />
-              </div>
+      <RecruiterNavbar />
+      <main className="jv-page">
+        <div className="tw-mx-auto tw-max-w-6xl tw-px-4 sm:tw-px-5">
+          <button
+            type="button"
+            onClick={() => navigate("/myJobs")}
+            className="tw-inline-flex tw-cursor-pointer tw-items-center tw-gap-2 tw-border-0 tw-bg-transparent tw-p-0 tw-text-sm tw-font-semibold tw-text-ink-soft hover:tw-text-ink"
+          >
+            <i className="pi pi-arrow-left tw-text-xs" aria-hidden="true" /> My jobs
+          </button>
+          <div className="tw-mt-4 tw-flex tw-flex-wrap tw-items-end tw-justify-between tw-gap-4">
+            <div className="tw-min-w-0">
+              <h1 className="tw-m-0 tw-font-serif tw-text-4xl tw-font-medium">{jobDetails?.jobRole || "Applicants"}</h1>
+              {jobDetails?.company && (
+                <p className="tw-m-0 tw-mt-1 tw-text-ink-soft">
+                  {jobDetails.company} · {jobDetails.location} · {applications.length} {applications.length === 1 ? "applicant" : "applicants"}
+                </p>
+              )}
             </div>
-
-            <div className="text-end me-2">
-              <span className="p-input-icon-left">
-                <i className="pi pi-search" />
-                <InputText
-                  placeholder="Search"
-                  value={searchText}
-                  onChange={(e) => handleSearch(e.target.value)}
-                />
-              </span>
-            </div>
+            <label className="tw-flex tw-w-full tw-items-center tw-gap-2 tw-rounded-lg tw-border tw-border-solid tw-border-rule tw-bg-white tw-px-3 sm:tw-w-72">
+              <i className="pi pi-search tw-text-sm tw-text-ink-faint" aria-hidden="true" />
+              <span className="tw-sr-only">Search applicants</span>
+              <input
+                value={searchText}
+                onChange={(e) => handleSearch(e.target.value)}
+                placeholder="Name, email or title"
+                className="tw-w-full tw-border-0 tw-bg-transparent tw-py-2.5 tw-text-sm tw-outline-none"
+              />
+            </label>
           </div>
-        </div>
 
-        {isLoading ? (
-          <SkeletonUi></SkeletonUi>
-        ) : (
-          <>
-            <>
-              <div className="row gutters-sm">
-                <Sidebar
-                  filteredApplications={filteredApplications}
-                  fetchResume={fetchResume}
-                  applicationStatus={applicationStatus}
-                  filterByDate={filterByDate}
-                  selectedApplicant={selectedApplicant}
-                ></Sidebar>
-                <div className="col-md-8">
-                  <div className="card">
-                    <ApplicantView
-                      selectedApplicant={selectedApplicant}
-                      changeStatus={changeStatus}
-                      handleChange={handleChange}
-                    ></ApplicantView>
-                  </div>
-                </div>
-              </div>
-            </>
-          </>
-        )}
-      </div>
+          {isLoading ? (
+            <div className="tw-mt-6">
+              <SkeletonUi />
+            </div>
+          ) : (
+            <div className="tw-mt-6 tw-grid tw-items-start tw-gap-5 md:tw-grid-cols-[320px_minmax(0,1fr)]">
+              <Sidebar
+                filteredApplications={filteredApplications}
+                fetchResume={fetchResume}
+                applicationStatus={applicationStatus}
+                filterByDate={filterByDate}
+                selectedApplicant={selectedApplicant}
+              />
+              <ApplicantView selectedApplicant={selectedApplicant} changeStatus={changeStatus} handleChange={handleChange} />
+            </div>
+          )}
+        </div>
+      </main>
     </>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Modal, Table, Form as BootstrapForm } from "react-bootstrap";
 import { Paginator } from "primereact/paginator";
 import { toast } from "react-toastify";
+import defualtProfile from "../../../assets/defualtProfile.jpg";
 import AdminNavbar from "../../../components/adminComponents/Navbar/adminNavbar.jsx";
 import "../table.css";
 import { PROFILE_PATH } from "../../../Utils/URL.js";
@@ -74,6 +75,9 @@ const RecruitersList = () => {
       }
     } catch (err) {
       toast.error(err?.data?.message || err?.error);
+    } finally {
+      setIsblocking(false);
+      setIsunblocking(false);
     }
   };
 
@@ -98,6 +102,9 @@ const RecruitersList = () => {
       }
     } catch (err) {
       toast.error(err?.data?.message || err?.error);
+    } finally {
+      setIsblocking(false);
+      setIsunblocking(false);
     }
   };
 
@@ -106,8 +113,8 @@ const RecruitersList = () => {
       <AdminNavbar></AdminNavbar>
       {userData.length > 0 ? (
         <>
-          <div style={{ marginTop: "100px" }}>
-            <h3 className="Heading">User Management</h3>
+          <div className="jv-admin-head">
+            <h3 className="Heading">Recruiters</h3>
           </div>
           <div className="Table">
             <BootstrapForm className="d-flex align-items-center justify-content-end pb-4">
@@ -148,7 +155,7 @@ const RecruitersList = () => {
                         src={
                           user.profileImg
                             ? PROFILE_PATH + user.profileImg
-                            : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQz_hPrEDS3XE8LQIEQRNSSMzc8IryJhz_iXQ&usqp=CAU"
+                            : defualtProfile
                         }
                         alt={`recruiter ${index}`}
                         style={{
@@ -201,9 +208,14 @@ const RecruitersList = () => {
           </div>
         </>
       ) : (
-        <div className="Table text-center" style={{ marginTop: "150px" }}>
-          <h4>No users..</h4>
-        </div>
+        <>
+          <div className="jv-admin-head">
+            <h3 className="Heading">Recruiters</h3>
+          </div>
+          <div className="Table text-center">
+            <p className="tw-m-0 tw-py-8 tw-text-ink-soft">No recruiters yet.</p>
+          </div>
+        </>
       )}
     </>
   );

@@ -1,79 +1,64 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import "primeicons/primeicons.css";
-import "bootstrap/dist/css/bootstrap.min.css";
-import { PROFILE_PATH } from "../../../Utils/URL";
-import defualtProfile from "../../../assets/defualtProfile.jpg";
-import { Dropdown } from "primereact/dropdown";
+import React, { useState } from "react";
+import { avatarOf } from "../../Feed/PostView";
+import StatusBadge from "../../UI/StatusBadge";
 
-function Sidebar({
-  filteredApplications,
-  fetchResume,
-  applicationStatus,
-  filterByDate,
-  selectedApplicant,
-}) {
-  
+function Sidebar({ filteredApplications, fetchResume, applicationStatus, filterByDate, selectedApplicant }) {
+  const [filter, setFilter] = useState("All");
+
   return (
-    <>
-      <div className="col-md-4 d-none d-md-block">
-        <div className="card">
-          <div className="card-body" style={{ maxHeight: "300px" }}>
-            <div className="d-flex align-items-center justify-content-between">
-              <h5 className="mb-3 ml-3">Applicants</h5>
-              <Dropdown
-                optionLabel="name"
-                placeholder="Filter"
-                className="w-full md:w-14rem"
-                options={applicationStatus}
-                onChange={(e) => filterByDate(e.value.name)}
-              />
-            </div>
-            {filteredApplications.length > 0 ? (
-              <nav
-                className="nav flex-column nav-pills nav-gap-y-1"
-                style={{ overflowY: "auto" }}
-              >
-                {[...filteredApplications].map((application, index) => {
-                  return (
-                    <Link
-                      key={index}
-                      className={`nav-item nav-link nav-link-faded ${
-                        selectedApplicant?._id === application._id
-                          ? "active"
-                          : ""
-                      } d-flex align-items-center`}
-                      onClick={() => {
-                        fetchResume(application);
-                      }}
-                    >
-                      <img
-                        src={
-                          application.ownerDetails.profileImg
-                            ? PROFILE_PATH + application.ownerDetails.profileImg
-                            : defualtProfile
-                        }
-                        alt=""
-                        style={{
-                          width: "50px",
-                          height: "50px",
-                          borderRadius: "50%",
-                        }}
-                        className="me-3"
-                      />
-                      {application.ownerDetails.firstName}{" "}
-                      {application.ownerDetails.lastName}
-                    </Link>
-                  );
-                })}
-              </nav>
-            ) : (
-              <p className="text-center">no applications</p>
-            )}
-          </div>
-        </div>
+    <aside className="tw-overflow-hidden tw-rounded-2xl tw-border tw-border-solid tw-border-rule tw-bg-white md:tw-sticky md:tw-top-[88px]">
+      <div className="tw-border-0 tw-border-b tw-border-solid tw-border-rule tw-p-3">
+        <label htmlFor="status-filter" className="tw-sr-only">
+          Filter by status
+        </label>
+        <select
+          id="status-filter"
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            filterByDate(e.target.value);
+          }}
+          className="tw-w-full tw-cursor-pointer tw-rounded-lg tw-border tw-border-solid tw-border-rule tw-bg-white tw-px-3 tw-py-2.5 tw-text-sm tw-font-medium tw-capitalize tw-text-ink tw-outline-none focus:tw-border-forest"
+        >
+          {applicationStatus.map((s) => (
+            <option key={s.name} value={s.name}>
+              {s.name === "All" ? "All statuses" : s.name}
+            </option>
+          ))}
+        </select>
       </div>
-    </>
+      {filteredApplications.length > 0 ? (
+        <ul className="tw-m-0 tw-max-h-[60vh] tw-list-none tw-overflow-y-auto tw-p-2">
+          {filteredApplications.map((application) => {
+            const o = application.ownerDetails || {};
+            const active = selectedApplicant?._id === application._id;
+            return (
+              <li key={application._id}>
+                <button
+                  type="button"
+                  onClick={() => fetchResume(application)}
+                  aria-current={active || undefined}
+                  className={`tw-flex tw-w-full tw-cursor-pointer tw-items-center tw-gap-3 tw-rounded-xl tw-border-0 tw-px-3 tw-py-3 tw-text-left tw-transition-colors ${
+                    active ? "tw-bg-forest-light" : "tw-bg-transparent hover:tw-bg-paper-deep"
+                  }`}
+                >
+                  <img src={avatarOf(o.profileImg)} alt="" className="tw-h-10 tw-w-10 tw-shrink-0 tw-rounded-full tw-object-cover" />
+                  <span className="tw-min-w-0 tw-flex-1">
+                    <span className="tw-block tw-truncate tw-text-sm tw-font-semibold tw-text-ink">
+                      {o.firstName} {o.lastName}
+                    </span>
+                    <span className="tw-block tw-truncate tw-text-xs tw-text-ink-faint">{o.title || o.email}</span>
+                  </span>
+                  <StatusBadge status={application.applicationStatus} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="tw-m-0 tw-px-5 tw-py-10 tw-text-center tw-text-sm tw-text-ink-faint">No applicants here yet.</p>
+      )}
+    </aside>
   );
 }
 

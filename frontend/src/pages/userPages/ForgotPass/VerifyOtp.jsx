@@ -1,115 +1,74 @@
-import React from "react";
-import { useState, useEffect } from "react";
-// import NavBar from '../../../components/userComponents/navBar/NavBar'
-
-import { useSelector } from "react-redux";
+import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { useVerifyOtpMutation } from "../../../redux/userSlices/userApiSlice";
-import {
-  MDBBtn,
-  MDBCard,
-  MDBCardBody,
-  MDBCardFooter,
-  MDBContainer,
-  MDBIcon,
-  MDBInput,
-  MDBValidation,
-  MDBValidationItem,
-} from "mdb-react-ui-kit";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 
-import "mdb-react-ui-kit/dist/css/mdb.min.css";
-import { Link, useNavigate } from "react-router-dom";
+import AuthShell, { authLink } from "../../../components/Auth/AuthShell";
+import { OtpInput, SubmitButton, ResendLink, Steps, useCountdown } from "../../../components/Auth/Fields";
+import { useResetRole, useResetApi, EMAIL_KEY, resetTabs } from "./resetFlow";
 
 const VerifyOtp = () => {
+  const role = useResetRole();
+  const { sendEmail, verifyOtp } = useResetApi(role);
+  const email = sessionStorage.getItem(EMAIL_KEY);
   const [otp, setOtp] = useState("");
-  const [verifyOtp] = useVerifyOtpMutation();
-
-  const email = sessionStorage.getItem("forgotPasswordEmail");
+  const [busy, setBusy] = useState(false);
+  const [left, restart] = useCountdown(60);
   const navigate = useNavigate();
+
+  useEffect(() => { restart(); }, []);
+
+  if (!email) return <Navigate to={resetTabs[role]} replace />;
 
   const submitHandler = async (e) => {
     e.preventDefault();
+    if (otp.length < 6) return toast.error("Enter the 6-digit code.");
+    setBusy(true);
     try {
-      if (!otp) {
-        toast.error(" enter otp");
-      } else {
-        const responseFromApiCall = await verifyOtp({ otp, email }).unwrap()
-        console.log('forgot otp console : ', responseFromApiCall)
-        if (responseFromApiCall.status) {
-          navigate("/changePassword");
-        } else {
-          toast.error("invalid otp");
-        }
-      }
+      const res = await verifyOtp({ otp, email }).unwrap();
+      if (res.status) navigate("/changePassword");
+      else toast.error("That code isn't right.");
     } catch (err) {
-      if (err.data && err.data.message) {
-        toast.error(err.data.message);
-      } else {
-        toast.error("An error occurred. Please try again.");
-      }
+      toast.error(err?.data?.message || "An error occurred. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    try {
+      await sendEmail({ email }).unwrap();
+      setOtp("");
+      restart();
+      toast.success("A new code is on its way.");
+    } catch (err) {
+      toast.error(err?.data?.message || "Couldn't resend the code.");
     }
   };
 
   return (
-    <div className="character" style={{ backgroundColor: "#fffff" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          height: "100vh",
-        }}
-      >
-        <div style={{ flex: 1, maxWidth: "450px", margin: "0 15px" }}>
-          <MDBCard alignment="center" className="mb-5">
-            <MDBIcon fas icon="user-circle" className="fa-3x mt-2" />
-            <h5 className="mt-2">Enter Your OTP</h5>
-
-            <MDBCardBody>
-              <MDBValidation
-                noValidate
-                className="row g-3"
-                onSubmit={submitHandler}
-              >
-                <div className="col-md-12">
-                  <MDBValidationItem
-                    className="col-md-12"
-                    feedback="Please Enter the OTP"
-                    invalid
-                  >
-                    <MDBInput
-                      label=" OTP"
-                      type="number"
-                      name="password"
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value)}
-                      required
-                      validation="Enter the OTP"
-                      invalid
-                    />
-                  </MDBValidationItem>
-                </div>
-                <div className="col-12">
-                  <MDBBtn
-                    style={{
-                      width: "100%",
-                      borderRadius: "50px",
-                      backgroundColor: "#387F8E",
-                      color: "white",
-                    }}
-                    className="mt-2"
-                  >
-                    Verify OTP
-                  </MDBBtn>
-                </div>
-              </MDBValidation>
-            </MDBCardBody>
-            <p style={{ textAlign: "center" }}></p>
-            <MDBCardFooter className="mb-2"></MDBCardFooter>
-          </MDBCard>
-        </div>
+    <AuthShell
+      role={role}
+      top={<Steps current={1} labels={["Email", "Code", "New password"]} />}
+      title="Enter your code"
+      subtitle={
+        <>
+          We sent it to <span className="tw-font-semibold tw-text-ink">{email}</span>.
+        </>
+      }
+    >
+      <form onSubmit={submitHandler} noValidate className="tw-space-y-6">
+        <OtpInput value={otp} onChange={setOtp} />
+        <SubmitButton busy={busy} busyText="Checking…">
+          Verify code
+        </SubmitButton>
+      </form>
+      <div className="tw-mt-5 tw-flex tw-items-center tw-justify-between">
+        <ResendLink left={left} onResend={resend} />
+        <Link to={resetTabs[role]} className={`tw-text-sm ${authLink}`}>
+          Use another email
+        </Link>
       </div>
-    </div>
+    </AuthShell>
   );
 };
 

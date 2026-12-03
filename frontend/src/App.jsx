@@ -1,5 +1,5 @@
-import { react } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import React, { useLayoutEffect } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { ToastContainer, Zoom } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
@@ -40,7 +40,6 @@ import RecruitersList from './pages/adminPages/RecruitersList/RecruitersList.jsx
 
 import RecruiterPrivateRoutes from './components/recruiterComponents/RecruiterPrivateRoutes.jsx'
 import RecruiterRegister from './pages/recruiterPages/Register/RecruiterRegister.jsx'
-import RecruiterLogin from './pages/recruiterPages/Login/RecruiterLogin.jsx'
 import RecruiterHome from './pages/recruiterPages/Home/RecruiterHome.jsx'
 import MyJobs from './pages/recruiterPages/My_Jobs/MyJobs.jsx'
 import ListApplicants from './pages/recruiterPages/ListApplicants/ListApplicants.jsx'
@@ -50,12 +49,12 @@ import RecruiterNetwork from './pages/recruiterPages/RecruiterMyNetwork/MyNetwor
 import RecruiterConnetions from './pages/recruiterPages/ConnectionList/RecruiterConnections.jsx'
 import RecruiterChat from './pages/recruiterPages/RecruiterChat/RecruiterChat.jsx'
 import RecruiterProfileVisit from './pages/recruiterPages/RecruiterProfileVisit/RecruiterProfileVisit.jsx'
-import RecruiterForgotPassword from './pages/recruiterPages/ForgotPass/RecruiterForgotPassword.jsx'
-import RecruiterChangePassword from './pages/recruiterPages/ForgotPass/RecruiterChangePassword.jsx'
-import RecruiterVerifyOtp from './pages/recruiterPages/ForgotPass/RecruiterVerifyOtp.jsx'
 
 function App() {
- 
+  const { pathname } = useLocation()
+  // New page starts at the top; there was no scroll restoration before, so pages opened mid-scroll
+  useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
+
   return (
     <>
       <ToastContainer
@@ -71,6 +70,8 @@ function App() {
         pauseOnHover
         theme="colored"
       />
+      {/* key replays the enter animation on every route change */}
+      <div key={pathname} className='jv-route'>
       <Routes>
         <Route path='/' element={<UserHome></UserHome>}></Route>
         <Route path='/login' element={<Login></Login>}></Route>
@@ -109,10 +110,10 @@ function App() {
         {/* Recruiter Routes */}
 
         <Route path='/recruiterRegister' element={<RecruiterRegister></RecruiterRegister>}></Route>
-        <Route path='/recruiterLogin' element={<RecruiterLogin></RecruiterLogin>}></Route>
-        <Route path='/recruiterForgotPass' element={<RecruiterForgotPassword></RecruiterForgotPassword>}></Route>
-        <Route path='/RecruiterOtp' element={<RecruiterVerifyOtp></RecruiterVerifyOtp>}></Route>
-        <Route path='/recruiterChangePassword' element={<RecruiterChangePassword></RecruiterChangePassword>}></Route>
+        <Route path='/recruiterLogin' element={<Navigate to='/login?as=employer' replace />}></Route>
+        <Route path='/recruiterForgotPass' element={<Navigate to='/forgotPassword?as=employer' replace />}></Route>
+        <Route path='/RecruiterOtp' element={<Navigate to='/otp' replace />}></Route>
+        <Route path='/recruiterChangePassword' element={<Navigate to='/changePassword' replace />}></Route>
         <Route path='/recruiter' element={<RecruiterPrivateRoutes element={<RecruiterHome></RecruiterHome>}></RecruiterPrivateRoutes>}></Route>
         <Route path='/myJobs' element={<RecruiterPrivateRoutes element={<MyJobs></MyJobs>}></RecruiterPrivateRoutes>}></Route>
         <Route path='/createJob' element={<RecruiterPrivateRoutes element={<PostJob></PostJob>}></RecruiterPrivateRoutes>}></Route>
@@ -124,6 +125,7 @@ function App() {
         <Route path='/visitsprofile/:id' element={<RecruiterPrivateRoutes element={<RecruiterProfileVisit></RecruiterProfileVisit>}></RecruiterPrivateRoutes>}></Route>
 
       </Routes>
+      </div>
     </>
   )
 }

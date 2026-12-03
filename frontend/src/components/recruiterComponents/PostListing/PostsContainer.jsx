@@ -9,6 +9,8 @@ import {
 import { logout } from "../../../redux/recruiterSlices/recruiterAuthSlice.js";
 
 import PostCard from "./PostCard";
+import FeedLayout, { Composer, EmptyFeed } from "../../Feed/FeedLayout";
+import { avatarOf } from "../../Feed/PostView";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./Style.css";
 import { useDispatch, useSelector } from "react-redux";
@@ -137,238 +139,54 @@ function PostsContainer() {
     fetchProfileData();
   };
 
-  const header = () => {
-    return (
-      <div className="card">
-        <div className="card-body">
-          <div class="media d-flex">
-            <img
-              src={
-                profileData.profileImg
-                  ? PROFILE_PATH + profileData.profileImg
-                  : defualtProfile
-              }
-              class="d-block ui-w-40 rounded-circle"
-              alt=""
-            />
-            <div class="media-body ml-2">{profileData.userName}</div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const isMobile = window.innerWidth <= 767;
-
   if (isLoading) {
     return <Loader></Loader>;
   }
 
+  const fullName = [profileData.firstName, profileData.lastName].filter(Boolean).join(" ");
+  const avatar = avatarOf(profileData.profileImg || recruiterData?.image);
+
   return (
-    <div style={{ marginTop: "150px" }}>
-      <div className="container">
-        <div className="row gutters-sm">
-          <div className="col-md-2 d-none d-md-block">
-            <div className="card">
-              <div className="card-body flex-column align-items-center">
-                <div className="d-flex align-items-center justify-content-center">
-                  <img
-                    src={
-                      recruiterData.image !== null
-                        ? PROFILE_PATH + recruiterData.image
-                        : defualtProfile
-                    }
-                    alt=""
-                    style={{
-                      width: "60px",
-                      height: "60px",
-                      borderRadius: "50%",
-                    }}
-                  />
-                </div>
-                <div className="d-flex align-items-center justify-content-center mt-2">
-                  <h6>
-                    {profileData.firstName} {profileData.lastName}
-                  </h6>
-                </div>
-                <div
-                  className="d-flex align-items-center justify-content-center"
-                  style={{ fontSize: "12px" }}
-                >
-                  <p>{profileData.title}</p>
-                </div>
-                <div
-                  className="d-flex align-items-center justify-content-center"
-                  style={{ fontSize: "13px" }}
-                >
-                  <p>Connections : {followers}</p>
-                </div>
-                <div
-                  className="d-flex align-items-center justify-content-center"
-                  style={{ fontSize: "13px" }}
-                >
-                  <Button
-                    type="button"
-                    label="edit profile"
-                    icon="pi pi-pencil"
-                    outlined
-                    onClick={() => {
-                      navigate("/Recruiter-Profile");
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
+    <>
+      <FeedLayout
+        profile={{ name: fullName, title: profileData.title, avatar, connections: followers }}
+        onEditProfile={() => navigate("/Recruiter-Profile")}
+        onLogout={logoutUser}
+        onStartPost={() => setVisible(true)}
+        extraRail={
+          <div className="tw-overflow-hidden tw-rounded-2xl tw-bg-forest tw-p-5 tw-text-white">
+            <p className="tw-m-0 tw-text-[0.7rem] tw-font-semibold tw-uppercase tw-tracking-label tw-text-lime">Hiring</p>
+            <p className="tw-m-0 tw-mt-2 tw-font-serif tw-text-xl tw-font-medium tw-leading-snug tw-text-white">Have a role to fill?</p>
+            <p className="tw-m-0 tw-mt-1 tw-text-sm tw-text-white/75">Publish it in a few minutes.</p>
+            <button
+              type="button"
+              onClick={() => navigate("/createJob")}
+              className="tw-mt-4 tw-w-full tw-cursor-pointer tw-rounded-lg tw-border-0 tw-bg-lime tw-py-2.5 tw-text-sm tw-font-semibold tw-text-ink"
+            >
+              Post a job
+            </button>
           </div>
-          <div className="col-md-8">
-            <Button
-              rounded
-              severity="help"
-              aria-label="Favorite"
-              label="create post"
-              icon="pi pi-plus"
-              className="w-100 mt-2 mb-2"
-              onClick={() => setVisible(true)}
-            />
-            <hr />
-            {posts.length > 0 ? (
-              <>
-                {[...posts].reverse().map((post, index) => (
-                  <div className="card mb-2">
-                    <PostCard
-                      post={post}
-                      key={index}
-                      loadPosts={loadPosts}
-                    ></PostCard>
-                  </div>
-                ))}
-              </>
-            ) : (
-              <p className="text-center">No Posts</p>
-            )}
-          </div>
-
-          <div className="col-md-2  d-none d-md-block">
-            <div class="card mb-3">
-              <div class="card-body d-flex justify-content-center align-items-center">
-                <Button
-                  type="button"
-                  label="logout"
-                  icon="pi pi-sign-out"
-                  outlined
-                  onClick={() => {
-                    logoutUser();
-                  }}
-                />
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-body">
-                <h6 class="card-title font-weight-bold">Support</h6>
-                <p class="card-text">
-                  Get fast, free help from our friendly assistants.
-                </p>
-                <Button
-                  label="contact us"
-                  rounded
-                  severity="help"
-                  aria-label="Favorite"
-                  onClick={() => redirectToEmail()}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <Dialog
-        header={header}
-        visible={visible}
-        className="createPost"
-        onHide={() => setVisible(false)}
-        style={
-          isMobile
-            ? { width: "100%", height: "90%" }
-            : { width: "60%", height: "90%" }
         }
-      >
-        <div
-          style={{
-            flex: 1,
-            maxWidth: "100%",
-            height: "100%",
-            margin: "0 10px",
-            overflow: "hidden",
-            position: "relative",
-          }}
-        >
-          <MDBValidation
-            noValidate
-            onSubmit={submitForm}
-            encType="multipart/form-data"
-          >
-            <div className="col-md-12">
-              <MDBTextArea
-                label="What do you want to talk about?"
-                placeholder="What do you want to talk about?"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows="4"
-                className="description mt-2"
-              ></MDBTextArea>
-
-              <MDBInput
-                type="file"
-                accept=".jpg, .jpeg, .png, .avif, .mp4, .mov, .avi, .mkv"
-                onChange={handleFileChange}
-                required
-                multiple
-                className="mediaBtn"
-              />
-              <Tooltip target=".mediaBtn" content="add media" position="top" />
-
-              <p
-                className="emojiBtn"
-                style={{
-                  fontSize: "40px",
-                  cursor: "pointer",
-                }}
-                onClick={handleEmojiPickerToggle}
-              >
-                ☺
-              </p>
-
-              {/* EmojiPicker button/icon */}
-              <div className="emoji d-flex">
-                {isEmojiPickerOpen && (
-                  <EmojiPicker
-                    onEmojiClick={handleEmojiSelected}
-                    className="emojiPicker"
-                    style={{ zIndex: 2 }} // Set a higher z-index for the EmojiPicker
-                  />
-                )}
-              </div>
-            </div>
-
-            <div className="col-12 d-flex justify-content-end ps-5 pe-3">
-              <MDBBtn
-                style={{
-                  width: "100px",
-                  borderRadius: "50px",
-                  backgroundColor: "#387F8E",
-                  color: "white",
-                }}
-                className="mt-2"
-                disabled={description.length === 0}
-                type="submit"
-              >
-                post
-              </MDBBtn>
-            </div>
-          </MDBValidation>
-        </div>
-      </Dialog>
-    </div>
+        posts={
+          posts.length > 0 ? (
+            [...posts].reverse().map((post) => <PostCard post={post} key={post._id} loadPosts={loadPosts} />)
+          ) : (
+            <EmptyFeed onStartPost={() => setVisible(true)} />
+          )
+        }
+      />
+      <Composer
+        open={visible}
+        onClose={() => setVisible(false)}
+        author={fullName}
+        avatar={avatar}
+        description={description}
+        setDescription={setDescription}
+        mediaItems={mediaItems}
+        setMediaItems={setMediaItems}
+        onSubmit={submitForm}
+      />
+    </>
   );
 }
 

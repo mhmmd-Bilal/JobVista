@@ -1,79 +1,30 @@
-import React, { useEffect, useState } from "react";
-import "./JobApply.css";
-import "primeicons/primeicons.css";
-import "bootstrap/dist/css/bootstrap.min.css";
+import React from "react";
+import { TextField, SubmitButton, secondaryBtn } from "../../../components/Auth/Fields";
 
-import { MDBBtn, MDBInput } from "mdb-react-ui-kit";
-import "mdb-react-ui-kit/dist/css/mdb.min.css";
-
-function FormThree({
-  title,
-  setTitle,
-  company,
-  setCompany,
-  setActiveForm,
-  handleSubmit,
-}) {
+function FormThree({ title, setTitle, company, setCompany, onBack, handleSubmit, busy }) {
   return (
-    <>
-      <div className="m-sm-4">
-        <div className="col-md-12 mb-3">
-          <MDBInput
-            label="Job Title"
-            type="text"
-            name="JobTitle"
-            placeholder="Job Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-          />
-        </div>
-        <div className="col-md-12 mb-3">
-          <MDBInput
-            label="Company"
-            type="text"
-            name="company"
-            placeholder="Company"
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-            required
-          />
-        </div>
-        <div className="col-12 d-flex justify-content-center">
-          <MDBBtn
-            style={{
-              width: "50%",
-              borderRadius: "50px",
-              backgroundColor: "#387F8E",
-              color: "white",
-            }}
-            className="mt-2"
-            type="submit"
-            onClick={handleSubmit}
-          >
-            Finish
-          </MDBBtn>
-        </div>
-        <div className="col-12 d-flex justify-content-center">
-          <button
-            style={{
-              width: "30%",
-              borderRadius: "50px",
-              backgroundColor: "black",
-              color: "white",
-              padding: "10px",
-              border: "none",
-            }}
-            onClick={() => {
-              setActiveForm("second");
-            }}
-            type="button"
-          >
-            Go Back
-          </button>
-        </div>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleSubmit();
+      }}
+      noValidate
+      className="tw-space-y-5"
+    >
+      <div className="tw-grid tw-gap-4 sm:tw-grid-cols-2">
+        <TextField label="Job title" placeholder="e.g. Sales intern" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <TextField label="Company" placeholder="e.g. Acme Retail" value={company} onChange={(e) => setCompany(e.target.value)} />
       </div>
-    </>
+      <p className="tw-m-0 tw-text-sm tw-text-ink-faint">No past job yet? Leave these blank and submit.</p>
+      <div className="tw-grid tw-gap-3 tw-pt-2 sm:tw-grid-cols-[1fr_2fr]">
+        <button type="button" onClick={onBack} className={secondaryBtn}>
+          Back
+        </button>
+        <SubmitButton busy={busy} busyText="Submitting…">
+          Submit application
+        </SubmitButton>
+      </div>
+    </form>
   );
 }
 

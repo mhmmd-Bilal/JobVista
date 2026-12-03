@@ -1,151 +1,62 @@
-import React from 'react'
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { useNavigate } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
-import logo from '../../../assets/JobVista.png'
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 
-import { setCredentials } from '../../../redux/adminSlices/adminAuthSlice'
-import { useAdminloginMutation } from '../../../redux/adminSlices/adminApiSlice'
-
-import {
-  MDBBtn,
-  MDBCard,
-  MDBCardBody,
-  MDBInput,
-  MDBValidation,
-  MDBValidationItem,
-} from 'mdb-react-ui-kit'
-import { toast } from 'react-toastify'
+import Wordmark from "../../../components/Brand/Wordmark";
+import { TextField, PasswordField, SubmitButton } from "../../../components/Auth/Fields";
+import { useAdminloginMutation } from "../../../redux/adminSlices/adminApiSlice";
+import { setCredentials } from "../../../redux/adminSlices/adminAuthSlice";
 
 const LoginScreen = () => {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const navigate = useNavigate()
-  const dispatch = useDispatch()
-  const { adminData } = useSelector((state) => state.adminAuth)
-  const [Adminlogin] = useAdminloginMutation()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { adminData } = useSelector((state) => state.adminAuth);
+  const [Adminlogin] = useAdminloginMutation();
 
-  useEffect(()=>{
-    if(adminData){
-      navigate('/adminHome')
-    }
-  },[])
+  useEffect(() => {
+    if (adminData) navigate("/adminHome");
+  }, []);
 
   const submitHandler = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
+    if (!email || !password) return toast.error("Enter your email and password.");
+    setBusy(true);
     try {
-      const responseFromApiCall = await Adminlogin({
-        email,
-        password,
-      }).unwrap()
-      console.log(responseFromApiCall)
-
-      dispatch(setCredentials({ ...responseFromApiCall }))
-      console.log(adminData)
-      navigate('/adminHome')
+      const res = await Adminlogin({ email, password }).unwrap();
+      dispatch(setCredentials({ ...res }));
+      navigate("/adminHome");
     } catch (err) {
-      toast.error(err?.data?.message || err?.message)
+      toast.error(err?.data?.message || err?.message || "Sign-in failed");
+    } finally {
+      setBusy(false);
     }
-  }
+  };
 
   return (
-    <div style={{ backgroundColor: '#fffff' }}>
-      <div
-        style={{
-          backgroundImage: 'url("./https://img.freepik.com/free-photo/background_53876-32169.jpg")', // Replace with the URL of your background image
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          height: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <div></div>
-        <div>
-          <div>
-            <img
-              src={logo} // Use the imported variable
-              alt="Logo"
-              style={{
-                width: 'auto',
-                height: '150px',
-                margin: '0 auto',
-                display: 'block',
-              }} // Adjust the width and height as needed
-            />
-          </div>
-          <h3
-            style={{
-              fontWeight: 'bold',
-              color: 'black',
-              textAlign: 'center',
-              display: 'block',
-              fontFamily: 'Poppins',
-              paddingLeft: '20px',
-            }}
-          >
-            Welcome Back Admin
-          </h3>
-
-          <MDBCard
-            alignment=""
-            className="mb-1 character"
-          >
-
-            <MDBCardBody>
-              <MDBValidation
-                onSubmit={submitHandler}
-                noValidate
-                className="row g-3"
-              >
-                <div className="col-md-12">
-                    <MDBInput
-                      label="Email"
-                      type="email"
-                      name="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      validation="Please provide your email"
-                      invalid
-                    />
-                </div>
-                <div className="col-md-12">
-                    <MDBInput
-                      label="Password"
-                      type="password"
-                      name="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                    />
-                </div>
-                <div className="col-12 d-flex align-items-center justify-content-center">
-                  <MDBBtn
-                    style={{
-                      width: '50%',
-                      borderRadius: '50px',
-                      backgroundColor: 'black',
-                      color: 'white',
-                    }}
-                    className="mt-3"
-                  >
-                    Login
-                  </MDBBtn>
-                </div>
-              </MDBValidation>
-            </MDBCardBody>
-            <p style={{ textAlign: 'center' }}></p>
-           
-          </MDBCard>
+    <main className="tw-relative tw-flex tw-min-h-screen tw-items-center tw-justify-center tw-overflow-hidden tw-bg-ink tw-px-5 tw-py-12">
+      <div className="tw-relative tw-w-full tw-max-w-sm">
+        <div className="tw-flex tw-items-center tw-gap-2">
+          <Wordmark light />
+          <span className="tw-rounded tw-bg-lime tw-px-1.5 tw-py-0.5 tw-text-[0.65rem] tw-font-bold tw-uppercase tw-tracking-wider tw-text-ink">Admin</span>
+        </div>
+        <div className="tw-mt-8 tw-rounded-2xl tw-bg-white tw-p-7 tw-shadow-2xl">
+          <h1 className="tw-m-0 tw-font-serif tw-text-3xl tw-font-medium">Admin sign in</h1>
+          <p className="tw-m-0 tw-mt-1 tw-text-sm tw-text-ink-soft">Restricted to JobVista staff.</p>
+          <form onSubmit={submitHandler} noValidate className="tw-mt-6 tw-space-y-4">
+            <TextField label="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+            <PasswordField autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <SubmitButton busy={busy} busyText="Signing in…">
+              Sign in
+            </SubmitButton>
+          </form>
         </div>
       </div>
-      
-    </div>
-  )
-}
+    </main>
+  );
+};
 
-export default LoginScreen
+export default LoginScreen;

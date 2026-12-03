@@ -24,6 +24,7 @@ const jobTypes = [
   { name: "Internship" },
 ];
 
+import { Steps } from "../../../components/Auth/Fields";
 function PostJob() {
   const { recruiterData } = useSelector((state) => state.recruiterAuth);
 
@@ -56,7 +57,7 @@ function PostJob() {
   const fetchIndustries = async () => {
     try {
       const response = await recruiterGetIndustryTypes().unwrap();
-      setIndustries(response.data);
+      setIndustries(response.data || []);
     } catch (error) {
       console.log(error?.message || error?.data?.message);
     }
@@ -107,76 +108,104 @@ function PostJob() {
         questions
       }).unwrap();
       if(response.success){
-        toast.success('Job Posted Successfully')
+        toast.success("Job submitted. It goes live once an admin approves it.")
         navigate('/myJobs')
       }
     } catch (error) {
-      console.log(error?.data?.message || error?.data);
+      toast.error(error?.data?.message || "Couldn't publish the job. Please try again.");
     }
   };
 
+  const order = ["first", "second", "third", "last"];
+  const step = order.indexOf(activeForm);
+  const heads = [
+    ["The basics", "Role, company and where the job is."],
+    ["About the job", "Type of work, deadline and a description."],
+    ["Pay and requirements", "Salary, experience, education and skills."],
+    ["Final touches", "Optional screening questions, then publish."],
+  ][step];
+
   return (
     <>
-      <RecruiterNavbar></RecruiterNavbar>
-      <div className="container" style={{ marginTop: "150px" }}>
-        <div className="card">
-          {activeForm === "first" && (
-            <FormOne
-              jobRole={jobRole}
-              company={company}
-              openings={openings}
-              industryType={industryType}
-              location={location}
-              setCompany={setCompany}
-              setJobRole={setJobRole}
-              handleOpeningsChange={handleOpeningsChange}
-              handleCountryChange={handleCountryChange}
-              handleIndustryChange={handleIndustryChange}
-              industries={industries}
-              setActiveForm={setActiveForm}
-            ></FormOne>
-          )}
-          {activeForm === "second" && (
-            <FormTwo
-              setActiveForm={setActiveForm}
-              setJobType={setJobType}
-              jobType={jobType}
-              deadline={deadline}
-              setDeadline={setDeadline}
-              isDeadline={isDeadline}
-              setIsDeadline={setIsDeadline}
-              description={description}
-              setDescription={setDescription}
-            ></FormTwo>
-          )}
-          {activeForm === "third" && (
-            <FormThree
-              setActiveForm={setActiveForm}
-              rate={rate}
-              handleRateChange={handleRateChange}
-              salaryRange={salaryRange}
-              setSalaryRange={setSalaryRange}
-              experience={experience}
-              setExperience={setExperience}
-              skills={skills}
-              setSkills={setSkills}
-              qualification={qualification}
-              handleQualificationChange={handleQualificationChange}
-            ></FormThree>
-          )}
-          {activeForm === "last" && (
-            <LastForm
-              setActiveForm={setActiveForm}
-              activeForm={activeForm}
-              questions={questions}
-              setQuestions={setQuestions}
-              contactAllowed={contactAllowed}
-              setContactAllowed={setContactAllowed}
-              createPost={createPost}
-            ></LastForm>
-          )}
+      <RecruiterNavbar />
+      <main className="jv-page">
+        <div className="tw-mx-auto tw-max-w-3xl tw-px-4 sm:tw-px-5">
+          <div className="tw-flex tw-items-center tw-justify-between tw-gap-4">
+            <p className="tw-m-0 tw-text-[0.72rem] tw-font-semibold tw-uppercase tw-tracking-label tw-text-brass">Post a job</p>
+            <button
+              type="button"
+              onClick={() => navigate("/myJobs")}
+              className="tw-cursor-pointer tw-border-0 tw-bg-transparent tw-p-0 tw-text-sm tw-font-semibold tw-text-ink-soft hover:tw-text-ink"
+            >
+              Cancel
+            </button>
+          </div>
+          <div className="tw-mt-5">
+            <Steps current={step} labels={["Basics", "Details", "Pay & skills", "Publish"]} />
+          </div>
+
+          <section className="tw-mt-6 tw-rounded-2xl tw-border tw-border-solid tw-border-rule tw-bg-white tw-p-6 sm:tw-p-9">
+            <h1 className="tw-m-0 tw-font-serif tw-text-3xl tw-font-medium">{heads[0]}</h1>
+            <p className="tw-m-0 tw-mb-8 tw-mt-2 tw-text-ink-soft">{heads[1]}</p>
+
+            {activeForm === "first" && (
+              <FormOne
+                jobRole={jobRole}
+                company={company}
+                openings={openings}
+                industryType={industryType}
+                location={location}
+                setCompany={setCompany}
+                setJobRole={setJobRole}
+                handleOpeningsChange={handleOpeningsChange}
+                handleCountryChange={handleCountryChange}
+                handleIndustryChange={handleIndustryChange}
+                industries={industries}
+                setActiveForm={setActiveForm}
+              />
+            )}
+            {activeForm === "second" && (
+              <FormTwo
+                setActiveForm={setActiveForm}
+                setJobType={setJobType}
+                jobType={jobType}
+                deadline={deadline}
+                setDeadline={setDeadline}
+                isDeadline={isDeadline}
+                setIsDeadline={setIsDeadline}
+                description={description}
+                setDescription={setDescription}
+              />
+            )}
+            {activeForm === "third" && (
+              <FormThree
+                setActiveForm={setActiveForm}
+                rate={rate}
+                handleRateChange={handleRateChange}
+                salaryRange={salaryRange}
+                setSalaryRange={setSalaryRange}
+                experience={experience}
+                setExperience={setExperience}
+                skills={skills}
+                setSkills={setSkills}
+                qualification={qualification}
+                handleQualificationChange={handleQualificationChange}
+              />
+            )}
+            {activeForm === "last" && (
+              <LastForm
+                setActiveForm={setActiveForm}
+                activeForm={activeForm}
+                questions={questions}
+                setQuestions={setQuestions}
+                contactAllowed={contactAllowed}
+                setContactAllowed={setContactAllowed}
+                createPost={createPost}
+              />
+            )}
+          </section>
         </div>
-      </div>
+      </main>
     </>
   );
 }

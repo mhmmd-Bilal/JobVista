@@ -4,9 +4,14 @@ import { Button } from 'primereact/button'
 import { Dialog } from 'primereact/dialog'
 import AdminNavbar from '../../../components/adminComponents/Navbar/adminNavbar'
 import { toast } from 'react-toastify'
-import './jobRequests.css'
-import "primeflex/primeflex.css";
 import { useAdminAcceptJobMutation, useAdminGetJobRequestsMutation } from '../../../redux/adminSlices/adminApiSlice'
+
+import { AdminPage } from "../../../components/adminComponents/Navbar/adminNavbar";
+import Modal from "../../../components/UI/Modal";
+import { primaryBtn, secondaryBtn } from "../../../components/Auth/Fields";
+import { EmptyState } from "../../../components/Profile/SectionTitle";
+import TimeAgo from "../../../Utils/TimeAgo";
+import { inr } from "../../userPages/Jobs/JobDetail";
 
 function JobRequests() {
     const [visible, setVisible] = useState(false);
@@ -63,149 +68,109 @@ function JobRequests() {
     };
 
 
-    return (
-        <>
-            <AdminNavbar></AdminNavbar>
-            <div className='p-4 shadow-2 border-round container'>
-                {jobs.length > 0 ? (
-                    <>
-                        <div className="text-3xl font-medium text-900 mb-3">Job Requests</div>
-                        <div className="card-container">
-                            {
-                                jobs.map((job, index) => (
-                                    <div key={index} className="card-wrapper">
-                                        <Card
-                                            title={
-                                                <span className="title">
-                                                    {job.jobRole}
-                                                </span>
-                                            }
-                                            subTitle={<span className="subTitle">{job.company}</span>}
-                                            className="small-card zoom-in-card"
-                                            role="region"
-                                        >
-                                            <div>
-                                                <strong className="mobilead">Industry:</strong> {job.industryType[0]}
-                                            </div>
-                                            <div>
-                                                <strong className="mobilead">Email:</strong> {job.email}
-                                            </div>
-                                            <div>
-                                                <strong className="mobilead">Mobile:</strong> {job.mobile}
-                                            </div>
-                                            <div>
-                                                <strong className="mobilead">created on:</strong>
-                                                {calculateTimePassed(job.createdAt).days > 0 && (
-                                                    <span>{calculateTimePassed(job.createdAt).days} days, </span>
-                                                )}
-                                                {calculateTimePassed(job.createdAt).hours > 0 && (
-                                                    <span>{calculateTimePassed(job.createdAt).hours} hours, </span>
-                                                )}
-                                                {calculateTimePassed(job.createdAt).minutes} minutes ago
-                                            </div>
-                                            <div className="button-container mt-3">
-                                                <div className="button-wrapper">
-                                                    <Button
-                                                        label="Detailed View"
-                                                        icon="pi pi-image"
-                                                        onClick={() => {
-                                                            setSelectedJob(job);
-                                                            setVisible(true);
-                                                        }}
-                                                    />
-                                                </div>
-                                                <div className="button-wrapper">
-                                                    <Button
-                                                        className="btnagree"
-                                                        label="Accept Job Post"
-                                                        onClick={() => {
-                                                            setSelectedJob(job);
-                                                            setShowModal(true);
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </Card>
-                                    </div>
-                                ))
-                            }
-                        </div>
-                    </>
-                ) : (
-                    <h3 style={{ textAlign: 'center' }}>No Job Requests </h3>
-                )}
-            </div>
+  const types = (j) => (Array.isArray(j.jobType) ? j.jobType.join(", ") : j.jobType);
 
-            {/* Detailed View Dialog */}
-            <Dialog
-                visible={visible}
-                style={{ width: '40%' }}
-                onHide={() => setVisible(false)}
-                header="Job Details"
-                modal
-            >
-                {selectedJob && (
-                    <>
-                        <Card
-                            className="small-card zoom-in-card"
-                            role="region"
-                        >
-                            <div style={{ display: 'block', textAlign: 'center' }}>
-                                <strong className="mobilead">Job Role:</strong> {selectedJob.jobRole}
-                            </div>
-                            <div style={{ display: 'block', textAlign: 'center' }}>
-                                <strong className="mobilead">Company:</strong> {selectedJob.company}
-                            </div>
-                            <div style={{ display: 'block', textAlign: 'center' }}>
-                                <strong className="mobilead">Industry:</strong> {selectedJob.industryType[0]}
-                            </div>
-                            <div style={{ display: 'block', textAlign: 'center' }}>
-                                <strong className="mobilead">Email:</strong> {selectedJob.email}
-                            </div>
-                            <div style={{ display: 'block', textAlign: 'center' }}>
-                                <strong className="mobilead">Mobile:</strong> {selectedJob.mobile}
-                            </div>
-                            <div style={{ display: 'block', textAlign: 'center' }}>
-                                <strong className="mobilead">location:</strong> {selectedJob.location}
-                            </div>
-                            <div style={{ display: 'block', textAlign: 'center' }}>
-                                <strong className="mobilead">Salary:</strong> {selectedJob.salaryRange.starting} - {selectedJob.salaryRange.ending}
-                            </div>
-                        </Card>
-                    </>
-                )}
-            </Dialog>
+  return (
+    <>
+      <AdminNavbar />
+      <AdminPage title="Job requests" subtitle="New job posts waiting for approval before they go live.">
+        {jobs.length > 0 ? (
+          <ul className="tw-m-0 tw-list-none tw-divide-y tw-divide-solid tw-divide-rule tw-overflow-hidden tw-rounded-2xl tw-border tw-border-solid tw-border-rule tw-bg-white tw-p-0">
+            {jobs.map((job) => (
+              <li key={job._id} className="tw-flex tw-flex-col tw-gap-4 tw-px-5 tw-py-4 sm:tw-flex-row sm:tw-items-center">
+                <span className="tw-flex tw-h-11 tw-w-11 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-lg tw-bg-lime tw-font-serif tw-text-lg tw-font-semibold">
+                  {job.company?.[0]?.toUpperCase()}
+                </span>
+                <div className="tw-min-w-0 tw-flex-1">
+                  <p className="tw-m-0 tw-truncate tw-font-semibold tw-text-ink">{job.jobRole}</p>
+                  <p className="tw-m-0 tw-truncate tw-text-sm tw-text-ink-faint">
+                    {job.company} · {job.industryType?.[0]} · submitted <TimeAgo createdAt={job.createdAt} />
+                  </p>
+                </div>
+                <div className="tw-flex tw-gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedJob(job);
+                      setVisible(true);
+                    }}
+                    className={`${secondaryBtn} !tw-w-auto !tw-px-4 !tw-py-2 !tw-text-sm`}
+                  >
+                    Review
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedJob(job);
+                      setShowModal(true);
+                    }}
+                    className={`${primaryBtn} !tw-w-auto !tw-px-4 !tw-py-2 !tw-text-sm`}
+                  >
+                    Approve
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState icon="pi-check-circle" title="All caught up" body="There are no job posts waiting for approval." />
+        )}
+      </AdminPage>
 
-            {/* Accept Job Dialog */}
-            <Dialog
-                visible={showModal}
-                style={{ width: '30%' }}
-                onHide={() => setShowModal(false)}
-                header="Confirm Job Acceptance"
-                modal
-                footer={
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Button
-                            label="Cancel"
-                            icon="pi pi-times"
-                            onClick={() => setShowModal(false)}
-                            style={{ backgroundColor: '#FF5733', marginRight: '10px' }}
-                        />
-                        <Button
-                            label="Accept"
-                            icon="pi pi-check"
-                            onClick={handleAgree}
-                            style={{ backgroundColor: '#4CAF50' }}
-                        />
-                    </div>
-                }
-            >
-                {selectedJob && (
-                    <p>{`do you want to make it live?`}</p>
-                )}
-            </Dialog>
-        </>
-    );
+      <Modal open={visible} onClose={() => setVisible(false)} title={selectedJob?.jobRole || "Job"} size="lg">
+        {selectedJob && (
+          <div className="tw-space-y-5">
+            <dl className="tw-m-0 tw-grid tw-gap-3 sm:tw-grid-cols-2">
+              {[
+                ["Company", selectedJob.company],
+                ["Location", selectedJob.location],
+                ["Industry", selectedJob.industryType?.[0]],
+                ["Job type", types(selectedJob)],
+                ["Experience", selectedJob.experience && `${selectedJob.experience.minimum}–${selectedJob.experience.maximum} years`],
+                ["Pay", selectedJob.salaryRange && `${inr(selectedJob.salaryRange.minimum)} – ${inr(selectedJob.salaryRange.maximum)} ${selectedJob.rate || ""}`],
+                ["Openings", selectedJob.openings],
+                ["Contact", [selectedJob.email, selectedJob.mobile].filter(Boolean).join(" · ")],
+              ]
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k} className="tw-rounded-lg tw-bg-paper-deep tw-px-4 tw-py-3">
+                    <dt className="tw-text-xs tw-text-ink-faint">{k}</dt>
+                    <dd className="tw-m-0 tw-mt-0.5 tw-break-words tw-text-sm tw-font-semibold tw-text-ink">{v}</dd>
+                  </div>
+                ))}
+            </dl>
+            {selectedJob.description && (
+              <div>
+                <p className="tw-m-0 tw-text-sm tw-font-semibold tw-text-ink">Description</p>
+                <p className="tw-m-0 tw-mt-2 tw-whitespace-pre-line tw-break-words tw-text-sm tw-leading-relaxed tw-text-ink-soft">{selectedJob.description}</p>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title="Approve this job?"
+        size="sm"
+        footer={
+          <div className="tw-flex tw-justify-end tw-gap-2">
+            <button type="button" onClick={() => setShowModal(false)} className={`${secondaryBtn} !tw-w-auto !tw-px-5 !tw-py-2.5`}>
+              Cancel
+            </button>
+            <button type="button" onClick={handleAgree} className={`${primaryBtn} !tw-w-auto !tw-px-6 !tw-py-2.5`}>
+              Approve
+            </button>
+          </div>
+        }
+      >
+        <p className="tw-m-0 tw-text-ink-soft">
+          <strong className="tw-text-ink">{selectedJob?.jobRole}</strong> at {selectedJob?.company} will be visible to job seekers immediately.
+        </p>
+      </Modal>
+    </>
+  );
 }
 
 export default JobRequests;

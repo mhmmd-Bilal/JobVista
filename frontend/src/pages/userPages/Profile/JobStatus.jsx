@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useUserlistJobStatusMutation } from "../../../redux/userSlices/userApiSlice";
 import Loader from "../../../components/Loader";
 import TimeAgo from "../../../Utils/TimeAgo";
+import StatusBadge from "../../../components/UI/StatusBadge";
+import SectionTitle, { EmptyState } from "../../../components/Profile/SectionTitle";
 
 import "primeicons/primeicons.css";
 
@@ -31,36 +33,32 @@ function JobStatus({ activeTab }) {
     return <Loader></Loader>;
   }
 
+
   return (
-    <div
-      className={`tab-pane ${activeTab === "job-status" ? "active" : ""}`}
-      id="saved-posts"
-    >
+    <div>
+      <SectionTitle title="Applications" hint="Every job you've applied to, newest first." />
       {jobs.length > 0 ? (
-        <div className="col-md-12">
+        <ul className="tw-m-0 tw-list-none tw-divide-y tw-divide-solid tw-divide-rule tw-overflow-hidden tw-rounded-xl tw-border tw-border-solid tw-border-rule tw-p-0">
           {[...jobs].reverse().map((job, index) => {
+            const d = job.jobDetails?.[0] || {};
             return (
-              <div className="card">
-                <div className="card-body">
-                  <div className="d-flex justify-content-between align-items-center">
-                    <h5>{job.jobDetails[0].jobRole}</h5>
-                  </div>
-                  <p>{job.jobDetails[0].company}</p>
-                  <p>Total Applicants : {job.jobDetails[0].applicationCount}</p>
-                  <div
-                    className="badge"
-                    style={{ backgroundColor: "#3dd966", padding: "10px" }}
-                  >
-                    <i className="pi pi-check"></i> {job.applicationStatus}{" "}
-                    <TimeAgo createdAt={job.updatedAt}></TimeAgo>
-                  </div>
+              <li key={job._id || index} className="tw-flex tw-items-center tw-gap-4 tw-bg-white tw-px-5 tw-py-4">
+                <span className="tw-flex tw-h-10 tw-w-10 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-lg tw-bg-lime tw-font-serif tw-text-lg tw-font-semibold">
+                  {d.company?.[0]?.toUpperCase()}
+                </span>
+                <div className="tw-min-w-0 tw-flex-1">
+                  <p className="tw-m-0 tw-truncate tw-font-semibold tw-text-ink">{d.jobRole}</p>
+                  <p className="tw-m-0 tw-truncate tw-text-sm tw-text-ink-faint">
+                    {d.company} · {d.applicationCount ?? 0} applicants · updated <TimeAgo createdAt={job.updatedAt} />
+                  </p>
                 </div>
-              </div>
+                <StatusBadge status={job.applicationStatus} />
+              </li>
             );
           })}
-        </div>
+        </ul>
       ) : (
-        <p className="text-center">You are not applied for any jobs yet !!</p>
+        <EmptyState icon="pi-send" title="No applications yet" body="When you apply for a job, you can follow its progress here." />
       )}
     </div>
   );

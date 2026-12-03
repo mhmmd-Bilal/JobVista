@@ -38,7 +38,7 @@
 .flatpickr-day.selected:hover,
 .tns-nav button.tns-nav-active,
 .form-check-input.form-check-input:checked {
-    background-color: #6dc77a !important;
+    background-color: #0d5c46 !important;
 }
 
 .container {
@@ -93,7 +93,7 @@
 .form-check-input.form-check-input:checked,
 .container-filter li.active,
 .container-filter li:hover {
-    border-color: #6dc77a !important;
+    border-color: #0d5c46 !important;
 }
 
 .bg-primary,
@@ -122,7 +122,7 @@
 .flatpickr-day.selected:hover,
 .tns-nav button.tns-nav-active,
 .form-check-input.form-check-input:checked {
-    background-color: #6dc77a !important;
+    background-color: #0d5c46 !important;
 }
 
 .btn {
@@ -150,8 +150,8 @@
 
 
 .btn-primary {
-    background-color: #6dc77a !important;
-    border: 1px solid #6dc77a !important;
+    background-color: #0d5c46 !important;
+    border: 1px solid #0d5c46 !important;
     color: #fff !important;
     box-shadow: 0 3px 7px rgb(109 199 122 / 50%);
 }

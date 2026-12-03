@@ -49,47 +49,46 @@ const server = app.listen(port, () => {
   console.log(`server started on port ${port}`)
 })
 
-import { Server, Socket } from "socket.io";
+import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
 
+// The client connects same-origin (Vite proxies /socket.io in dev; Express serves the build in production),
+// so CORS only matters for a separately hosted frontend: list it in CLIENT_URL (comma separated).
 const io = new Server(server, {
   pingTimeout: 60000,
   cors: {
-    origin: ["http://localhost:3000"],
+    origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",") : ["http://localhost:3000", "http://127.0.0.1:3000"],
+    credentials: true,
   },
 });
+app.set("io", io); // ChatController broadcasts saved messages through this
 
-io.on('connection', (Socket) => {
-  console.log('connected to socket.io')
+// Identify the socket from the same httpOnly cookies the REST API uses, never from client-sent ids.
+io.engine.use(cookieParser());
+io.use((socket, next) => {
+  const cookies = socket.request.cookies || {};
+  const ids = [];
+  for (const [cookie, claim] of [["Userjwt", "userId"], ["RecruiterJwt", "recruiterId"]]) {
+    try {
+      if (cookies[cookie]) ids.push(String(jwt.verify(cookies[cookie], process.env.JWT_CODE)[claim]));
+    } catch {
+      // expired or tampered token: ignore it
+    }
+  }
+  if (!ids.length) return next(new Error("Not authorized"));
+  socket.data.ids = ids;
+  next();
+});
 
-  Socket.on("setup", (userData) => {
-    Socket.join(userData._id);
-    Socket.emit("connected");
-  });
+io.on("connection", (socket) => {
+  // One room per person: every tab they have open receives their messages.
+  socket.join(socket.data.ids);
+  socket.emit("connected");
 
-  Socket.on("join chat", (room) => {
-    Socket.join(room);
-    console.log("User Joined Room: " + room);
-  });
-
-  Socket.on('typing', (room) => Socket.in(room).emit('typing'))
-  Socket.on('stop typing', (room) => Socket.in(room).emit('stop typing'))
-
-  Socket.on("new message", (newMessageRecieved) => {
-    var chat = newMessageRecieved.chat;
-
-    if (!chat.users) return console.log("chat.users not defined");
-
-    chat.users.forEach((user) => {
-      if (user._id == newMessageRecieved.sender._id) return;
-
-      Socket.in(user._id).emit("message recieved", newMessageRecieved);
-    });
-  });
-
-  // Handle disconnection
-  Socket.off('setup', () => {
-    console.log('user disconnected')
-    Socket.leave(userData._id)
-  })
-
-})
+  // Typing is relayed straight to the other person's room; chatId lets their client show it in the right conversation.
+  const relay = (event) => ({ chatId, to } = {}) => {
+    if (chatId && to) socket.to(String(to)).emit(event, { chatId });
+  };
+  socket.on("typing", relay("typing"));
+  socket.on("stop typing", relay("stop typing"));
+});

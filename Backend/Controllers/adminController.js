@@ -7,6 +7,7 @@ import Post from '../Models/postsModel.js'
 
 import asyncHandler from 'express-async-handler'
 import AdmingenarateToken from '../Utils/adminGenerateToken.js'
+import { bulkAddByName, escapeRegex } from '../Utils/bulkAddByName.js'
 
 const auth = asyncHandler(async (req, res) => {
   const { email, password } = req.body
@@ -30,44 +31,25 @@ const listIndustries = asyncHandler(async (req, res) => {
 })
 
 
+// Accepts { industryNames: [...] } or the old { industryName }. Existing names are skipped, not errors.
 const addIndustries = asyncHandler(async (req, res) => {
-  const industryName = req.body.industryName
-  const exsisting = await industries.findOne({ industryName: { $regex: new RegExp(`^${industryName}$`, 'i') } })
-  if (exsisting) {
-    res.status(409).json({ message: 'already existing' })
+  const input = req.body.industryNames ?? req.body.industryName
+  const { added, skipped } = await bulkAddByName(industries, 'industryName', input)
+  if (added.length === 0) {
+    return res.status(409).json({ success: false, added: [], skipped, message: skipped.length ? 'Already exists' : 'Nothing to add' })
   }
-  else {
-    const data = await industries.create({
-      industryName: industryName
-    })
-    if (data) {
-      res.status(201).json({ data: data })
-    }
-    else {
-      throw new Error("error occured");
-    }
-  }
+  res.status(201).json({ success: true, data: added[0], added, skipped })
 })
 
 
+// Accepts { skills: [...] } or the old { skill }. Existing names are skipped, not errors.
 const addSkills = asyncHandler(async (req, res) => {
-  const { skill } = req.body;
-
-  const existing = await Skills.findOne({ skill: { $regex: new RegExp(`^${skill}$`, 'i') } });
-
-  if (existing) {
-    return res.json({ success: false, message: 'Skill already exists' });
-  } else {
-    const savedSkill = await Skills.create({
-      skill
-    });
-
-    if (savedSkill) {
-      res.status(201).json({ success: true, message: 'Skill added successfully' });
-    } else {
-      res.status(400).json({ success: false, message: 'Failed to add new skill' });
-    }
+  const input = req.body.skills ?? req.body.skill;
+  const { added, skipped } = await bulkAddByName(Skills, 'skill', input);
+  if (added.length === 0) {
+    return res.json({ success: false, added: [], skipped, message: skipped.length ? 'Skill already exists' : 'Nothing to add' });
   }
+  res.status(201).json({ success: true, added, skipped, message: `${added.length} skill${added.length > 1 ? 's' : ''} added` });
 });
 
 
@@ -81,7 +63,7 @@ const editSkill = asyncHandler(async (req, res) => {
   const { skillId, skill } = req.body;
 
   // Check if the skill already exists in a case-sensitive manner
-  const existing = await Skills.findOne({ skill: { $regex: new RegExp(`^${skill}$`, 'i') } });
+  const existing = await Skills.findOne({ skill: { $regex: new RegExp(`^${escapeRegex(skill)}$`, 'i') } });
 
   if (existing) {
     return res.json({ success: false, message: 'Skill already exists' });
@@ -323,7 +305,7 @@ const acceptJobPost = asyncHandler(async (req, res) => {
 const editIndustryType = asyncHandler(async (req, res) => {
   const { id, industryName } = req.body;
 
-  const exsisting = await industries.findOne({ industryName: { $regex: new RegExp(`^${industryName}$`, 'i') } })
+  const exsisting = await industries.findOne({ industryName: { $regex: new RegExp(`^${escapeRegex(industryName)}$`, 'i') } })
 
   if (exsisting) {
     res.status(409).json({ message: 'already existing' })

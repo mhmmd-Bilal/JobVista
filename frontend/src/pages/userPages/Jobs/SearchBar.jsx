@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import countrydata from "../../../Utils/Countries.js";
 import "primeicons/primeicons.css";
-import { Button } from "primereact/button";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./JobListing.css";
 import { useSelector } from "react-redux";
@@ -78,73 +77,61 @@ function SearchBar({ jobs, onSearch }) {
   };
 
   return (
-    <>
-      <div className="container" style={{ marginTop: "150px" }}>
-        <div className="card mb-4 d-flex justify-content-center align-items-center">
-          <div className="col-12">
-            <div className="col-12 col-md-4 d-flex align-items-center position-relative">
-              <i className="pi pi-search me-2"></i>
-              <input
-                type="text"
-                className="search-control"
-                placeholder="Job title, keywords, or company"
-                value={searchQuery}
-                onChange={(e) => showSuggestions(e.target.value)}
-              />
-            </div>
-            <div className="col-12 col-md-4 position-relative">
-              <div className="d-flex align-items-center">
-                <i className="pi pi-map-marker me-2"></i>
-                <input
-                  type="text"
-                  placeholder="Location (search country)"
-                  className="search-control"
-                  value={locationQuery}
-                  onChange={(e) => showLocationSuggestions(e.target.value)}
-                />
-              </div>
-              {locationSuggestion.length > 0 && (
-                <div
-                  className="suggestion-box"
-                  style={{
-                    backgroundColor: "white",
-                    padding: "10px",
-                    width: "100%",
-                    height: "200px",
-                    overflowY: "auto",
-                    position: "absolute",
-                    top: "100%",
-                    left: 0,
-                    zIndex: 100,
-                    boxShadow: "0px 10px 15px -3px rgba(0,0,0,0.1)",
-                  }}
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        searchControll();
+      }}
+      className="tw-relative tw-flex tw-flex-col tw-gap-2 tw-rounded-xl tw-border tw-border-solid tw-border-rule tw-bg-white tw-p-2 sm:tw-flex-row sm:tw-items-center"
+    >
+      <label className="tw-flex tw-flex-1 tw-items-center tw-gap-3 tw-px-3">
+        <i className="pi pi-search tw-text-ink-faint" aria-hidden="true" />
+        <span className="tw-sr-only">Job title, keyword or company</span>
+        <input
+          type="text"
+          placeholder="Job title, keyword or company"
+          value={searchQuery}
+          onChange={(e) => showSuggestions(e.target.value)}
+          className="tw-w-full tw-border-0 tw-bg-transparent tw-py-3 tw-text-base tw-text-ink tw-outline-none placeholder:tw-text-ink-faint"
+        />
+      </label>
+      <span className="tw-hidden tw-h-8 tw-w-px tw-bg-rule sm:tw-block" />
+      <div className="tw-relative tw-flex-1">
+        <label className="tw-flex tw-items-center tw-gap-3 tw-px-3">
+          <i className="pi pi-map-marker tw-text-ink-faint" aria-hidden="true" />
+          <span className="tw-sr-only">Location</span>
+          <input
+            type="text"
+            placeholder="Country"
+            autoComplete="off"
+            value={locationQuery}
+            onChange={(e) => showLocationSuggestions(e.target.value)}
+            className="tw-w-full tw-border-0 tw-bg-transparent tw-py-3 tw-text-base tw-text-ink tw-outline-none placeholder:tw-text-ink-faint"
+          />
+        </label>
+        {locationSuggestion.length > 0 && (
+          <ul className="tw-absolute tw-left-0 tw-top-full tw-z-30 tw-mt-2 tw-max-h-60 tw-w-full tw-list-none tw-overflow-auto tw-rounded-lg tw-border tw-border-solid tw-border-rule tw-bg-white tw-p-1.5 tw-shadow-[0_18px_40px_-16px_rgba(14,15,12,.3)]">
+            {locationSuggestion.map((country) => (
+              <li key={country.code}>
+                <button
+                  type="button"
+                  onClick={() => handleSuggestionClick(country.name)}
+                  className="tw-w-full tw-cursor-pointer tw-rounded-md tw-border-0 tw-bg-transparent tw-px-3 tw-py-2 tw-text-left tw-text-sm tw-text-ink-soft hover:tw-bg-paper-deep hover:tw-text-ink"
                 >
-                  {locationSuggestion.map((country) => (
-                    <div
-                      key={country.code}
-                      className="suggestion-item m-3"
-                      style={{ cursor: "pointer" }}
-                      onClick={() => handleSuggestionClick(country.name)}
-                    >
-                      {country.name}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="col-12 col-md-4 d-flex align-items-center justify-content-center">
-              <Button
-                label="find jobs"
-                severity="primary"
-                raised
-                style={{ borderRadius: "10px", padding: "10px", width: "100%" }}
-                onClick={() => searchControll()}
-              />
-            </div>
-          </div>
-        </div>
+                  {country.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-    </>
+      <button
+        type="submit"
+        className="tw-cursor-pointer tw-rounded-lg tw-border-0 tw-bg-forest tw-px-6 tw-py-3.5 tw-text-[0.95rem] tw-font-semibold tw-text-white tw-transition-colors hover:tw-bg-forest-dark"
+      >
+        Search
+      </button>
+    </form>
   );
 }
 

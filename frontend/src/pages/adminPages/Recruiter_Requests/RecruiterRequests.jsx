@@ -3,7 +3,6 @@ import { Card } from "primereact/card";
 import { Button } from "primereact/button";
 import { Dialog } from "primereact/dialog";
 import AdminNavbar from "../../../components/adminComponents/Navbar/adminNavbar";
-import "./RecruiterRequests.css";
 import { toast } from "react-toastify";
 import { PROFILE_PATH } from "../../../Utils/URL";
 
@@ -12,6 +11,11 @@ import {
   useAdminAcceptRecruiterMutation,
 } from "../../../redux/adminSlices/adminApiSlice";
 
+import { AdminPage } from "../../../components/adminComponents/Navbar/adminNavbar";
+import Modal from "../../../components/UI/Modal";
+import { primaryBtn, secondaryBtn } from "../../../components/Auth/Fields";
+import { EmptyState } from "../../../components/Profile/SectionTitle";
+import { avatarOf } from "../../../components/Feed/PostView";
 const RecruiterRequests = () => {
   const [visible, setVisible] = useState(false);
   const [recruiters, setRecruiterData] = useState([]);
@@ -48,188 +52,113 @@ const RecruiterRequests = () => {
         setShowModal(false);
       }
     } catch (err) {
-      toast.error(err?.data || err?.data?.message);
+      toast.error(err?.data?.message || "Could not approve this recruiter.");
     }
   };
 
-  const renderCard = (recruiter) => (
-    <Card
-      key={recruiter._id}
-      className="p-shadow-4 recruiter-card"
-      title={recruiter.recruiterName}
-      subTitle={recruiter.location}
-      header={
-        <img
-          alt="Card"
-          src={PROFILE_PATH + recruiter.profileImg}
-          className="card-image"
-        />
-      }
-    >
-      <div className="card-details">
-        <strong>Title:</strong> {recruiter.title}
-        <br />
-        <strong>Company:</strong> {recruiter.companyName}
-        <br />
-        <strong>Industry:</strong> {recruiter.industryType[0]}
-        <br />
-        <strong>Email:</strong> {recruiter.email}
-        <br />
-        <strong>Mobile:</strong> {recruiter.mobile}
-        <br />
-        <div className="d-flex button-container">
-          <Button
-            label="View"
-            icon="pi pi-image"
-            className="p-button-info"
-            onClick={() => {
-              setSelectedRecruiter(recruiter);
-              setVisible(true);
-            }}
-          />
-          <Button
-            label="Approve Guide"
-            className="p-button-success"
-            onClick={() => {
-              setRecruiterId(recruiter._id);
-              setShowModal(true);
-            }}
-          />
-        </div>
-      </div>
-    </Card>
-  );
+  const nameOf = (r) => r.recruiterName || [r.firstName, r.lastName].filter(Boolean).join(" ");
+  const facts = (r) =>
+    [
+      ["Title", r.title],
+      ["Company", r.companyName],
+      ["Industry", r.industryType?.[0]],
+      ["Email", r.email],
+      ["Mobile", r.mobile],
+      ["Gender", r.gender],
+      ["Education", r.education],
+    ].filter(([, v]) => v);
 
   return (
-    <div className="recruiter-requests-container">
+    <>
       <AdminNavbar />
-      <div className="recruiter-cards-container">
+      <AdminPage title="Recruiter requests" subtitle="New employer accounts waiting for approval.">
         {recruiters.length > 0 ? (
-          <>
-            <div className="recruiter-requests-heading">
-              <h3>Recruiter Requests</h3>
-            </div>
-            <div className="card-container">
-            {recruiters.map((recruiter, index) => (
-              <Card
-                key={recruiter._id}
-                className="p-shadow-4 recruiter-card"
-                title={recruiter.recruiterName}
-                subTitle={recruiter.location}
-                header={
-                  <img
-                    alt="Card"
-                    src={PROFILE_PATH + recruiter.profileImg}
-                    className="card-image"
-                  />
-                }
-              >
-                <div className="card-details">
-                  <strong>Title:</strong> {recruiter.title}
-                  <br />
-                  <strong>Company:</strong> {recruiter.companyName}
-                  <br />
-                  <strong>Industry:</strong> {recruiter.industryType[0]}
-                  <br />
-                  <strong>Email:</strong> {recruiter.email}
-                  <br />
-                  <strong>Mobile:</strong> {recruiter.mobile}
-                  <br />
-                  <div className="d-flex button-container">
-                    <Button
-                      label="View"
-                      icon="pi pi-image"
-                      className="p-button-info"
-                      onClick={() => {
-                        setSelectedRecruiter(recruiter);
-                        setVisible(true);
-                      }}
-                    />
-                    <Button
-                      label="Approve Guide"
-                      className="p-button-success"
-                      onClick={() => {
-                        setRecruiterId(recruiter._id);
-                        setShowModal(true);
-                      }}
-                    />
+          <ul className="tw-m-0 tw-grid tw-list-none tw-gap-4 tw-p-0 md:tw-grid-cols-2 xl:tw-grid-cols-3">
+            {recruiters.map((r) => (
+              <li key={r._id} className="tw-flex tw-flex-col tw-rounded-2xl tw-border tw-border-solid tw-border-rule tw-bg-white tw-p-5">
+                <div className="tw-flex tw-items-center tw-gap-3">
+                  <img src={avatarOf(r.profileImg)} alt="" className="tw-h-12 tw-w-12 tw-rounded-full tw-object-cover" />
+                  <div className="tw-min-w-0">
+                    <p className="tw-m-0 tw-truncate tw-font-semibold tw-text-ink">{nameOf(r)}</p>
+                    <p className="tw-m-0 tw-truncate tw-text-sm tw-text-ink-faint">
+                      {r.companyName}
+                      {r.location ? ` · ${r.location}` : ""}
+                    </p>
                   </div>
                 </div>
-              </Card>
-              
+                <dl className="tw-m-0 tw-mt-4 tw-grid tw-grid-cols-[auto_1fr] tw-gap-x-4 tw-gap-y-1.5 tw-text-sm">
+                  {facts(r).slice(0, 4).map(([k, v]) => (
+                    <React.Fragment key={k}>
+                      <dt className="tw-text-ink-faint">{k}</dt>
+                      <dd className="tw-m-0 tw-truncate tw-text-ink">{v}</dd>
+                    </React.Fragment>
+                  ))}
+                </dl>
+                <div className="tw-mt-5 tw-flex tw-gap-2 tw-pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedRecruiter(r);
+                      setVisible(true);
+                    }}
+                    className={`${secondaryBtn} !tw-py-2.5 !tw-text-sm`}
+                  >
+                    Details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRecruiterId(r._id);
+                      setShowModal(true);
+                    }}
+                    className={`${primaryBtn} !tw-py-2.5 !tw-text-sm`}
+                  >
+                    Approve
+                  </button>
+                </div>
+              </li>
             ))}
-            </div>
-          </>
+          </ul>
         ) : (
-          <div className="recruiter-requests-heading">
-            <h3>No Requests</h3>
-          </div>
+          <EmptyState icon="pi-check-circle" title="All caught up" body="There are no recruiter accounts waiting for approval." />
         )}
-      </div>
-      <Dialog
-        visible={showModal}
-        style={{ width: "30%" }}
-        onHide={() => setShowModal(false)}
-        header="Confirm Request"
-        modal
+      </AdminPage>
+
+      <Modal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title="Approve this recruiter?"
+        size="sm"
         footer={
-          <div className="dialog-footer">
-            <Button
-              label="Cancel"
-              icon="pi pi-times"
-              onClick={() => setShowModal(false)}
-              className="p-button-secondary"
-            />
-            <Button
-              label="Accept"
-              icon="pi pi-check"
-              onClick={handleAgree}
-              className="p-button-success"
-            />
+          <div className="tw-flex tw-justify-end tw-gap-2">
+            <button type="button" onClick={() => setShowModal(false)} className={`${secondaryBtn} !tw-w-auto !tw-px-5 !tw-py-2.5`}>
+              Cancel
+            </button>
+            <button type="button" onClick={handleAgree} className={`${primaryBtn} !tw-w-auto !tw-px-6 !tw-py-2.5`}>
+              Approve
+            </button>
           </div>
         }
       >
-        <p>Are you sure you want to accept this Recruiter?</p>
-      </Dialog>
-      <Dialog
-        visible={visible}
-        style={{ width: "40%" }}
-        onHide={() => setVisible(false)}
-        header="ID Card"
-        modal
-      >
+        <p className="tw-m-0 tw-text-ink-soft">They'll be able to sign in and post jobs straight away.</p>
+      </Modal>
+
+      <Modal open={visible} onClose={() => setVisible(false)} title={selectedRecruiter ? nameOf(selectedRecruiter) : "Recruiter"}>
         {selectedRecruiter && (
-          <Card
-            title={selectedRecruiter.recruiterName}
-            subTitle={selectedRecruiter.location}
-            header={
-              <img
-                alt="Card"
-                src={PROFILE_PATH + selectedRecruiter.profileImg}
-                className="card-image"
-              />
-            }
-            className="p-shadow-4 zoom-in-card"
-          >
-            <div className="card-details">
-              <strong>Title:</strong> {selectedRecruiter.title}
-              <br />
-              <strong>Company:</strong> {selectedRecruiter.companyName}
-              <br />
-              <strong>Industry:</strong> {selectedRecruiter.industryType[0]}
-              <br />
-              <strong>Email:</strong> {selectedRecruiter.email}
-              <br />
-              <strong>Mobile:</strong> {selectedRecruiter.mobile}
-              <br />
-              <strong>Gender:</strong> {selectedRecruiter.gender}
-              <br />
-              <strong>Education:</strong> {selectedRecruiter.education}
-            </div>
-          </Card>
+          <div className="tw-flex tw-flex-col tw-gap-5 sm:tw-flex-row">
+            <img src={avatarOf(selectedRecruiter.profileImg)} alt="" className="tw-h-32 tw-w-32 tw-shrink-0 tw-rounded-2xl tw-object-cover" />
+            <dl className="tw-m-0 tw-grid tw-flex-1 tw-grid-cols-[auto_1fr] tw-gap-x-5 tw-gap-y-2 tw-text-sm">
+              {facts(selectedRecruiter).map(([k, v]) => (
+                <React.Fragment key={k}>
+                  <dt className="tw-text-ink-faint">{k}</dt>
+                  <dd className="tw-m-0 tw-break-words tw-text-ink">{v}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
+          </div>
         )}
-      </Dialog>
-    </div>
+      </Modal>
+    </>
   );
 };
 

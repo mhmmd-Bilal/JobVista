@@ -22,14 +22,15 @@ import {
   MDBBtn,
 } from "mdb-react-ui-kit";
 
+import ProfileHeader, { ProfileTabs, headerBtn } from "../../../components/Profile/ProfileHeader";
+import Modal from "../../../components/UI/Modal";
+import { TextField, SelectField, PhotoField, primaryBtn, secondaryBtn } from "../../../components/Auth/Fields";
 import Posts from "./Posts.jsx";
 import Personalinformation from "./Personalinformation.jsx";
 import SavedPosts from "./SavedPosts.jsx";
 import SavedJobs from "./Saved_Jobs.jsx";
 import JobStatus from "./JobStatus.jsx";
 import Settings from "./Settings.jsx";
-import QuickActions from "./QuickActions.jsx";
-import QuickSmall from "./QuickSmall.jsx";
 import Experience from "./Experience.jsx";
 
 import countrydata from "../../../Utils/Countries.js";
@@ -77,7 +78,7 @@ function Profile() {
       } else {
         setFollowers(responseData.followers[0].followersList.length);
       }
-      setLocation(responseData.data.location);
+      setLocation(responseData.data.location ? { name: responseData.data.location } : null);
       setFirstName(responseData.data.firstName);
       setLastName(responseData.data.lastName);
       setTitle(responseData.data.title);
@@ -154,247 +155,111 @@ function Profile() {
     fetchProfileData();
   };
 
-  const isMobile = window.innerWidth <= 767;
+  const tabs = [
+    { key: "profile", label: "Posts", icon: "pi-th-large" },
+    { key: "personal-information", label: "Preferences & skills", icon: "pi-sliders-h" },
+    { key: "experience", label: "Experience", icon: "pi-briefcase" },
+    { key: "job-status", label: "Applications", icon: "pi-send" },
+    { key: "saved-jobs", label: "Saved jobs", icon: "pi-bookmark" },
+    { key: "saved-posts", label: "Saved posts", icon: "pi-images" },
+    { key: "settings", label: "Settings", icon: "pi-cog" },
+  ];
+  const fullName = profileData.userName || [profileData.firstName, profileData.lastName].filter(Boolean).join(" ");
+  const avatar = profileData.profileImg ? PROFILE_PATH + profileData.profileImg : defualtProfile;
 
   return (
     <>
       <NavbarUi />
-      <div
-        className="container flex-grow-1 container-p-y"
-        style={{ marginTop: "150px" }}
-      >
-        <div className="container theme-bg-white mb-4">
-          <div className="media col-12 col-md-10 col-lg-8 col-xl-7 py-5 d-flex pl-5">
-            <div className="d-block">
-              <img
-                src={
-                  profileData.profileImg
-                    ? PROFILE_PATH + profileData.profileImg
-                    : defualtProfile
-                }
-                alt=""
-                className="ui-w-100 rounded-circle"
-              />
-              <Link className="d-flex align-items-center justify-content-center mt-2">
-                <i
-                  className="pi pi-user-edit"
-                  style={{
-                    fontSize: "20px",
-                    marginLeft: "10px",
-                    color: "black",
-                  }}
-                  onClick={() => setShowEdit(true)}
-                ></i>
-              </Link>
-            </div>
-            <div className="media-body ml-3">
-              <h4 className="font-weight-bold mb-2">{profileData.userName}</h4>
-              <>
-                {profileData.title ? (
-                  <h5 className="font-weight-bold mb-1 text-muted">
-                    {profileData.title}
-                  </h5>
-                ) : (
-                  <div
-                    className="d-flex align-items-center mb-2 mt-2"
-                    style={{ cursor: "pointer" }}
-                    onClick={() => setActiveTab("settings")}
-                  >
-                    <div className="text-muted">add details</div>
-                  </div>
-                )}
-                {profileData.location ? (
-                  <div className="d-flex align-items-center mb-2 mt-2">
-                    <div className="text-muted">{profileData.location}</div>
-                  </div>
-                ) : (
-                  <div
-                    className="d-flex align-items-center mb-2 mt-2"
-                    style={{ cursor: "pointer" }}
-                    onClick={() => setActiveTab("settings")}
-                  >
-                    <div className="text-muted">add details</div>
-                  </div>
-                )}
-              </>
-              <div>
-                <Link onClick={() => setShowContact(true)}>Contact Info</Link>
-              </div>
-              <div>
-                <Link to="/connections">{followers} Connections</Link>
-              </div>
-            </div>
-          </div>
-          <hr className="m-0" />
-        </div>
-        <Dialog
-          header={profileData.userName}
-          visible={showContact}
-          style={isMobile ? { width: "90%" } : { width: "50%" }}
-          onHide={() => setShowContact(false)}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <div style={{ flex: 1, maxWidth: "450px", margin: "0 15px" }}>
-              <MDBValidation noValidate className="row g-3">
-                <div className="col-md-12">
-                  <MDBInput value={profileData.email} readOnly />
-                </div>
-                {profileData.mobile && (
-                  <div className="col-md-12">
-                    <MDBInput value={profileData.mobile} readOnly />
-                  </div>
-                )}
-              </MDBValidation>
-            </div>
-          </div>
-        </Dialog>
-        <div className="row gutters-sm">
-          <QuickActions
-            handleTabChange={handleTabChange}
-            activeTab={activeTab}
-          ></QuickActions>
-          <div className="col-md-8">
-            <div className="card">
-              <QuickSmall
-                handleTabChange={handleTabChange}
-                activeTab={activeTab}
-              ></QuickSmall>
-              <div className="card-body tab-content">
-                {activeTab === "profile" && (
-                  <Posts activeTab={activeTab}></Posts>
-                )}
-                {activeTab === "personal-information" && (
-                  <Personalinformation
-                    activeTab={activeTab}
-                    profileData={profileData}
-                  ></Personalinformation>
-                )}
-                {activeTab === "experience" && (
-                  <Experience activeTab={activeTab}></Experience>
-                )}
-                {activeTab === "saved-posts" && (
-                  <SavedPosts activeTab={activeTab}></SavedPosts>
-                )}
-                {activeTab === "saved-jobs" && (
-                  <SavedJobs activeTab={activeTab}></SavedJobs>
-                )}
-                {activeTab === "job-status" && (
-                  <JobStatus activeTab={activeTab}></JobStatus>
-                )}
-                {activeTab === "settings" && (
-                  <Settings
-                    activeTab={activeTab}
-                    profileData={profileData}
-                    forChildComponents={forChildComponents}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <main className="jv-page">
+        <div className="tw-mx-auto tw-max-w-5xl tw-space-y-5 tw-px-4 sm:tw-px-5">
+          <ProfileHeader
+            avatar={avatar}
+            name={fullName}
+            title={profileData.title}
+            location={profileData.location}
+            connections={followers}
+            connectionsTo="/connections"
+            onContact={() => setShowContact(true)}
+            actions={
+              <button type="button" onClick={() => setShowEdit(true)} className={headerBtn}>
+                <i className="pi pi-pencil tw-text-xs" aria-hidden="true" /> Edit profile
+              </button>
+            }
+          />
+          {(!profileData.title || !profileData.location) && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("settings")}
+              className="tw-flex tw-w-full tw-cursor-pointer tw-items-center tw-gap-3 tw-rounded-xl tw-border-0 tw-bg-lime-soft tw-px-5 tw-py-4 tw-text-left"
+            >
+              <i className="pi pi-info-circle tw-text-ink" aria-hidden="true" />
+              <span className="tw-text-sm tw-text-ink">
+                <strong>Finish your profile.</strong> Add your title and location so recruiters can find you.
+              </span>
+              <span className="tw-ml-auto tw-text-sm tw-font-semibold tw-text-ink">Add details →</span>
+            </button>
+          )}
 
-      <Dialog
-        header={"edit intro"}
-        visible={showEdit}
-        onHide={() => setShowEdit(false)}
-        style={isMobile ? { width: "90%" } : { width: "50%" }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <div style={{ flex: 1, maxWidth: "100%", margin: "0 15px" }}>
-            <MDBCard alignment="center" className="mb-5">
-              <MDBCardBody>
-                <MDBValidation
-                  noValidate
-                  className="row g-3"
-                  onSubmit={editProfileHandler}
-                  encType="multipart/form-data"
-                >
-                  <div className="col-md-6">
-                    <MDBInput
-                      label=" First Name"
-                      type="text"
-                      name="firstName"
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="col-md-6">
-                    <MDBInput
-                      label=" Last Name"
-                      type="text"
-                      name="lastName"
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="col-md-12">
-                    <MDBInput
-                      label=" Title"
-                      type="text"
-                      name="title"
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="col-md-12">
-                    <Dropdown
-                      value={location}
-                      onChange={(e) => setLocation(e.value)}
-                      options={countries}
-                      optionLabel="name"
-                      placeholder="select country"
-                      filter
-                      valueTemplate={selectedCountryTemplate}
-                      itemTemplate={countryOptionTemplate}
-                      className="w-100"
-                    />
-                  </div>
-                  <div className="col-md-12">
-                    <MDBInput
-                      label=" "
-                      type="file"
-                      name="profileImg"
-                      accept=".jpg,.jpeg,.png,.avif"
-                      onChange={(e) => setProfileImg(e.target.files[0])}
-                      className="form-control"
-                      required
-                    />
-                  </div>
-                  <div className="col-12">
-                    <MDBBtn
-                      style={{
-                        width: "100%",
-                        borderRadius: "50px",
-                        backgroundColor: "#387F8E",
-                        color: "white",
-                      }}
-                      className="mt-2"
-                    >
-                      Save Changes
-                    </MDBBtn>
-                  </div>
-                  <p>you can edit or add profile details in account settings</p>
-                </MDBValidation>
-              </MDBCardBody>
-            </MDBCard>
-          </div>
+          <section className="tw-rounded-2xl tw-border tw-border-solid tw-border-rule tw-bg-white tw-px-5 tw-pb-7 tw-pt-3 sm:tw-px-8">
+            <ProfileTabs tabs={tabs} active={activeTab} onChange={handleTabChange} />
+            <div className="tw-pt-7">
+              {activeTab === "profile" && <Posts activeTab={activeTab} />}
+              {activeTab === "personal-information" && (
+                <Personalinformation activeTab={activeTab} profileData={profileData} forChildComponents={forChildComponents} />
+              )}
+              {activeTab === "experience" && <Experience activeTab={activeTab} />}
+              {activeTab === "saved-posts" && <SavedPosts activeTab={activeTab} />}
+              {activeTab === "saved-jobs" && <SavedJobs activeTab={activeTab} />}
+              {activeTab === "job-status" && <JobStatus activeTab={activeTab} />}
+              {activeTab === "settings" && (
+                <Settings activeTab={activeTab} profileData={profileData} forChildComponents={forChildComponents} />
+              )}
+            </div>
+          </section>
         </div>
-      </Dialog>
+      </main>
+
+      <Modal open={showContact} onClose={() => setShowContact(false)} title="Contact info" size="sm">
+        <dl className="tw-m-0 tw-space-y-4">
+          <div>
+            <dt className="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-label tw-text-ink-faint">Email</dt>
+            <dd className="tw-m-0 tw-mt-1 tw-break-all"><a href={`mailto:${profileData.email}`}>{profileData.email}</a></dd>
+          </div>
+          {profileData.mobile && (
+            <div>
+              <dt className="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-label tw-text-ink-faint">Mobile</dt>
+              <dd className="tw-m-0 tw-mt-1"><a href={`tel:${profileData.mobile}`}>{profileData.mobile}</a></dd>
+            </div>
+          )}
+        </dl>
+      </Modal>
+
+      <Modal
+        open={showEdit}
+        onClose={() => setShowEdit(false)}
+        title="Edit profile"
+        footer={
+          <div className="tw-flex tw-justify-end tw-gap-2">
+            <button type="button" onClick={() => setShowEdit(false)} className={`${secondaryBtn} !tw-w-auto !tw-px-5 !tw-py-2.5`}>Cancel</button>
+            <button type="button" onClick={editProfileHandler} className={`${primaryBtn} !tw-w-auto !tw-px-6 !tw-py-2.5`}>Save changes</button>
+          </div>
+        }
+      >
+        <div className="tw-space-y-4">
+          <PhotoField
+            label="Photo"
+            file={profileImg instanceof File ? profileImg : null}
+            onChange={(f) => f && setProfileImg(f)}
+            hint={profileImg instanceof File ? undefined : "Leave as is to keep your current photo."}
+          />
+          <div className="tw-grid tw-gap-4 sm:tw-grid-cols-2">
+            <TextField label="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            <TextField label="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+          </div>
+          <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <SelectField label="Country" options={countries} value={location} onChange={setLocation} placeholder="Search countries" />
+        </div>
+      </Modal>
     </>
   );
 }

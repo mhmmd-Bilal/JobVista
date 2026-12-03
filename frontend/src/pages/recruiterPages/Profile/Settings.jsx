@@ -11,6 +11,9 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
+import { PasswordField, primaryBtn } from "../../../components/Auth/Fields";
+import SectionTitle from "../../../components/Profile/SectionTitle";
+
 function Settings({ activeTab, profileData, forChildComponents }) {
   const [CurrPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -55,79 +58,42 @@ function Settings({ activeTab, profileData, forChildComponents }) {
     try {
       await recruiterLogout().unwrap();
       dispatch(logout());
-      navigate("/recruiterLogin");
+      navigate("/login?as=employer");
     } catch (error) {
       toast.error(error?.data?.message || error?.message);
     }
   };
 
   return (
-    <>
-      <div
-        className={`tab-pane ${activeTab === "settings" ? "active" : ""}`}
-        id="settings"
+    <div className="tw-space-y-10">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleChangePassword();
+        }}
+        noValidate
       >
-        <h6>ACCOUNT SETTINGS</h6>
-        <hr />
-        <form>
-          <div class="form-group">
-            <label for="username" className="mb-2">
-              Change Password
-            </label>
-            <div className="form-group mb-2">
-              <input
-                type="password"
-                class="form-control"
-                id="username"
-                aria-describedby="usernameHelp"
-                placeholder="Enter old password"
-                value={CurrPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-            </div>
-            <div className="form-group mb-2">
-              <input
-                type="password"
-                class="form-control"
-                id="username1"
-                aria-describedby="usernameHelp"
-                placeholder="Enter new password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-            </div>
-            <div className="form-group mb-2">
-              <input
-                type="password"
-                class="form-control"
-                id="username2"
-                aria-describedby="usernameHelp"
-                placeholder="Confirm new password"
-                value={confirmNewPass}
-                onChange={(e) => setConfirmNewPass(e.target.value)}
-              />
-            </div>
-            <div className="d-flex justify-content-end">
-              <button
-                className="btn btn-success"
-                type="button"
-                onClick={() => handleChangePassword()}
-              >
-                change password
-              </button>
-            </div>
-          </div>
-          <hr />
-          <button
-            class="btn btn-danger"
-            type="button"
-            onClick={() => logoutUser()}
-          >
-            Logout
-          </button>
-        </form>
+        <SectionTitle title="Password" hint="Use at least 8 characters." />
+        <div className="tw-grid tw-gap-4 sm:tw-grid-cols-3">
+          <PasswordField label="Current password" autoComplete="current-password" value={CurrPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+          <PasswordField label="New password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+          <PasswordField label="Confirm new password" autoComplete="new-password" value={confirmNewPass} onChange={(e) => setConfirmNewPass(e.target.value)} />
+        </div>
+        <button type="submit" className={`${primaryBtn} tw-mt-5 !tw-w-auto !tw-px-6 !tw-py-2.5`}>
+          Change password
+        </button>
+      </form>
+
+      <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-4 tw-rounded-xl tw-border tw-border-solid tw-border-rule tw-bg-paper-deep/60 tw-p-5">
+        <div>
+          <p className="tw-m-0 tw-font-semibold tw-text-ink">Sign out</p>
+          <p className="tw-m-0 tw-mt-0.5 tw-text-sm tw-text-ink-soft">End your session on this device.</p>
+        </div>
+        <button type="button" onClick={() => logoutUser()} className="tw-cursor-pointer tw-rounded-lg tw-border tw-border-solid tw-border-[#f1c7c2] tw-bg-white tw-px-5 tw-py-2.5 tw-text-sm tw-font-semibold tw-text-[#b42318] hover:tw-bg-[#fdecea]">
+          Sign out
+        </button>
       </div>
-    </>
+    </div>
   );
 }
 

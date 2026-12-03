@@ -1,210 +1,82 @@
-import React, { useEffect, useState } from "react";
-import "./JobApply.css";
-import "primeicons/primeicons.css";
-import "bootstrap/dist/css/bootstrap.min.css";
+import React, { useState } from "react";
+import { primaryBtn, secondaryBtn } from "../../../components/Auth/Fields";
 
-import { MDBBtn, MDBInput, MDBValidation } from "mdb-react-ui-kit";
-import "mdb-react-ui-kit/dist/css/mdb.min.css";
-import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
+const choice = (on) =>
+  `tw-cursor-pointer tw-rounded-lg tw-border tw-border-solid tw-px-4 tw-py-2.5 tw-text-sm tw-font-medium tw-transition has-[:focus-visible]:tw-ring-4 has-[:focus-visible]:tw-ring-forest/15 ${
+    on ? "tw-border-forest tw-bg-forest-light tw-text-forest" : "tw-border-rule tw-bg-white tw-text-ink-soft hover:tw-border-ink hover:tw-text-ink"
+  }`;
 
-const inputController = (
-  questionType,
-  options,
-  question,
-  userAnswers,
-  handleAnswerChange
-) => {
-  const previousAnswer = userAnswers.find(
-    (answer) => answer.question === question.question
-  );
-
-  if (questionType === "User Input") {
+function Answer({ question, value, onChange }) {
+  if (question.questionType === "User Input") {
     return (
-      <MDBInput
-        type="email"
-        name="email"
-        placeholder="enter answer"
-        required
-        value={previousAnswer ? previousAnswer.answer : ""}
-        onChange={(e) =>
-          handleAnswerChange({
-            question: question.question,
-            answer: e.target.value,
-          })
-        }
+      <input
+        type="text"
+        placeholder="Your answer"
+        value={value || ""}
+        onChange={(e) => onChange(e.target.value)}
+        className="tw-block tw-w-full tw-rounded-lg tw-border tw-border-solid tw-border-rule tw-bg-white tw-px-3.5 tw-py-3 tw-text-[0.95rem] tw-text-ink tw-outline-none focus:tw-border-forest focus:tw-ring-4 focus:tw-ring-forest/10"
       />
     );
-  } else if (questionType === "Yes/No") {
-    return (
-      <>
-        <div className="form-check">
-          <input
-            className="form-check-input"
-            type="checkbox"
-            id={`inlineCheckbox_${question.question}`}
-            checked={previousAnswer ? previousAnswer.answer === "Yes" : false}
-            onChange={() =>
-              handleAnswerChange({
-                question: question.question,
-                answer: "Yes",
-              })
-            }
-          />
-          <label
-            className="form-check-label"
-            htmlFor={`inlineCheckbox_${question.question}`}
-          >
-            Yes
-          </label>
-        </div>
-        <div className="form-check">
-          <input
-            className="form-check-input"
-            type="checkbox"
-            id={`inlineCheckbox_${question.question}_No`}
-            checked={previousAnswer ? previousAnswer.answer === "No" : false}
-            onChange={() =>
-              handleAnswerChange({
-                question: question.question,
-                answer: "No",
-              })
-            }
-          />
-          <label
-            className="form-check-label"
-            htmlFor={`inlineCheckbox_${question.question}_No`}
-          >
-            No
-          </label>
-        </div>
-      </>
-    );
-  } else {
-    return (
-      <>
-        {options.map((option, index) => (
-          <div className="form-check" key={index}>
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id={`inlineCheckbox_${question.question}_${index}`}
-              checked={
-                previousAnswer ? previousAnswer.answer === option : false
-              }
-              onChange={() =>
-                handleAnswerChange({
-                  question: question.question,
-                  answer: option,
-                })
-              }
-            />
-            <label
-              className="form-check-label"
-              htmlFor={`inlineCheckbox_${question.question}_${index}`}
-            >
-              {option}
-            </label>
-          </div>
-        ))}
-      </>
-    );
   }
-};
+  const options = question.questionType === "Yes/No" ? ["Yes", "No"] : question.options || [];
+  return (
+    <div className="tw-flex tw-flex-wrap tw-gap-2" role="radiogroup">
+      {options.map((o) => (
+        <label key={o} className={choice(value === o)}>
+          <input type="radio" name={question.question} value={o} checked={value === o} onChange={() => onChange(o)} className="tw-sr-only" />
+          {o}
+        </label>
+      ))}
+    </div>
+  );
+}
 
 function FormTwo({ setActiveForm, questions, setUserAnswers, userAnswers }) {
-  const [errorMsg, setErrorMsg] = useState(null);
+  const [error, setError] = useState(null);
 
-  const handleAnswerChange = (answerObj) => {
-    setUserAnswers((prevAnswers) => {
-      const existingAnswerIndex = prevAnswers.findIndex(
-        (ans) => ans.question === answerObj.question
-      );
-
-      if (existingAnswerIndex !== -1) {
-        // If the question is already in answers, update the answer
-        const updatedAnswers = [...prevAnswers];
-        updatedAnswers[existingAnswerIndex] = answerObj;
-        return updatedAnswers;
-      } else {
-        // If the question is not in the answers, add a new object
-        return [...prevAnswers, answerObj];
-      }
+  const setAnswer = (question, answer) =>
+    setUserAnswers((prev) => {
+      const i = prev.findIndex((a) => a.question === question);
+      if (i === -1) return [...prev, { question, answer }];
+      const next = [...prev];
+      next[i] = { question, answer };
+      return next;
     });
-  };
 
-  const handleSubmit = () => {
-    try {
-      // Check if there are any unanswered questions
-      const unansweredQuestions = questions.filter(
-        (question) =>
-          !userAnswers.find((answer) => answer.question === question.question)
-      );
-
-      if (unansweredQuestions.length > 0) {
-        setErrorMsg("Please answer all questions.");
-      } else {
-        setActiveForm("experience");
-      }
-    } catch (error) {
-      console.error("An error occurred:", error);
-    }
+  const next = (e) => {
+    e.preventDefault();
+    const unanswered = questions.filter((q) => !userAnswers.find((a) => a.question === q.question && String(a.answer).trim()));
+    if (unanswered.length > 0) return setError("Please answer every question.");
+    setActiveForm("experience");
   };
 
   return (
-    <>
-      <div className="m-sm-4">
-        {questions.map((question, index) => (
-          <div className="col-md-12 mb-3" key={index}>
-            <label
-              style={{ fontSize: "16px", fontWeight: "500" }}
-              className="mb-2"
-            >
-              {question.question}
-            </label>
-            {inputController(
-              question.questionType,
-              question.options,
-              question,
-              userAnswers,
-              handleAnswerChange
-            )}
-          </div>
+    <form onSubmit={next} noValidate className="tw-space-y-6">
+      <ol className="tw-m-0 tw-list-none tw-space-y-6 tw-p-0">
+        {questions.map((q, i) => (
+          <li key={i} className="tw-border-0 tw-border-b tw-border-solid tw-border-rule tw-pb-6 last:tw-border-0 last:tw-pb-0">
+            <p className="tw-m-0 tw-mb-3 tw-flex tw-gap-3 tw-font-semibold tw-text-ink">
+              <span className="tw-font-serif tw-italic tw-text-forest">{i + 1}.</span>
+              {q.question}
+            </p>
+            <Answer question={q} value={userAnswers.find((a) => a.question === q.question)?.answer} onChange={(v) => setAnswer(q.question, v)} />
+          </li>
         ))}
-        {errorMsg !== null && <p style={{ color: "red" }}>{errorMsg}</p>}
-        <div className="col-12 d-flex justify-content-center">
-          <MDBBtn
-            style={{
-              width: "50%",
-              borderRadius: "50px",
-              backgroundColor: "#387F8E",
-              color: "white",
-            }}
-            className="mt-2"
-            onClick={handleSubmit}
-          >
-            Continue
-          </MDBBtn>
-        </div>
-        <div className="col-12 d-flex justify-content-center">
-          <button
-            style={{
-              width: "30%",
-              borderRadius: "50px",
-              backgroundColor: "black",
-              color: "white",
-              padding: "10px",
-              border: "none",
-            }}
-            onClick={() => {
-              setActiveForm("resume");
-            }}
-          >
-            Go Back
-          </button>
-        </div>
+      </ol>
+      {error && (
+        <p role="alert" className="tw-m-0 tw-text-sm tw-font-medium tw-text-[#b42318]">
+          {error}
+        </p>
+      )}
+      <div className="tw-grid tw-gap-3 sm:tw-grid-cols-[1fr_2fr]">
+        <button type="button" onClick={() => setActiveForm("resume")} className={secondaryBtn}>
+          Back
+        </button>
+        <button type="submit" className={primaryBtn}>
+          Continue
+        </button>
       </div>
-    </>
+    </form>
   );
 }
 

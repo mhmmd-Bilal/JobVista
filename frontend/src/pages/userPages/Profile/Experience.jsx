@@ -10,6 +10,9 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { MDBInput } from "mdb-react-ui-kit";
 import Loader from "../../../components/Loader";
 
+import { TextField, primaryBtn, secondaryBtn } from "../../../components/Auth/Fields";
+import SectionTitle, { EmptyState } from "../../../components/Profile/SectionTitle";
+
 function Experience({ activeTab }) {
   const { userData } = useSelector((state) => state.auth);
 
@@ -65,110 +68,55 @@ function Experience({ activeTab }) {
     fetchExperiences();
   }, []);
 
+  const set = (e) => setExperience({ ...experience, [e.target.name]: e.target.value });
+  const list = experiences?.experiences || [];
+
+  if (isLoading) return <Loader></Loader>;
+
   return (
-    <>
-      <div
-        className={`tab-pane ${activeTab === "experience" ? "active" : ""}`}
-        id="experience"
-      >
-        {isLoading ? (
-          <Loader></Loader>
+    <div className="tw-space-y-8">
+      <section>
+        <SectionTitle title="Experience" hint="Past roles, internships and part-time work all count." />
+        {list.length > 0 ? (
+          <ol className="tw-relative tw-m-0 tw-list-none tw-space-y-5 tw-border-0 tw-border-l-2 tw-border-solid tw-border-rule tw-p-0 tw-pl-6">
+            {list.map((exp, index) => (
+              <li key={index} className="tw-relative">
+                <span className="tw-absolute tw--left-[31px] tw-top-1.5 tw-h-3 tw-w-3 tw-rounded-full tw-border-2 tw-border-solid tw-border-white tw-bg-forest tw-ring-2 tw-ring-forest/20" />
+                <p className="tw-m-0 tw-font-semibold tw-text-ink">{exp.role}</p>
+                <p className="tw-m-0 tw-mt-0.5 tw-text-sm tw-text-ink-soft">
+                  {exp.company} · {exp.period} {Number(exp.period) === 1 ? "year" : "years"}
+                </p>
+              </li>
+            ))}
+          </ol>
         ) : (
-          <>
-            {experiences && (
-              <>
-                <h6>Previous Experience</h6>
-                {experiences.experiences.map((exp, index) => (
-                  <div className="card" key={index}>
-                    <div className="card-body">
-                      <h5>Company : {exp.company}</h5>
-                      <p>role : {exp.role}</p>
-                      <p>number of years : {exp.period}</p>
-                    </div>
-                  </div>
-                ))}
-              </>
-            )}
-
-            <div className="card p-4">
-              <h6>Add New Experience</h6>
-              <hr />
-              <div className="form-group mt-1">
-                <label htmlFor="jobTitle">Company</label>
-                <MDBInput
-                  type="text"
-                  className="form-control"
-                  id="jobTitle"
-                  aria-describedby="fullNameHelp"
-                  placeholder="Enter job title"
-                  name="company"
-                  value={experience.company}
-                  onChange={(e) => {
-                    const { name, value } = e.target;
-                    setExperience({ ...experience, [name]: value });
-                  }}
-                ></MDBInput>
-              </div>
-
-              <div className="form-group mt-2">
-                <label htmlFor="jobtype">Role</label>
-                <MDBInput
-                  type="text"
-                  className="form-control"
-                  id="jobtype"
-                  aria-describedby="fullNameHelp"
-                  placeholder="Enter expected ctc"
-                  name="role"
-                  value={experience.role}
-                  onChange={(e) => {
-                    const { name, value } = e.target;
-                    setExperience({ ...experience, [name]: value });
-                  }}
-                ></MDBInput>
-              </div>
-              <div className="form-group mt-2">
-                <label htmlFor="jobtype">Period</label>
-                <MDBInput
-                  type="number"
-                  className="form-control"
-                  id="jobtype"
-                  aria-describedby="fullNameHelp"
-                  placeholder="Enter year"
-                  name="period"
-                  value={experience.period}
-                  onChange={(e) => {
-                    const { name, value } = e.target;
-                    setExperience({ ...experience, [name]: value });
-                  }}
-                ></MDBInput>
-              </div>
-              <div className="d-flex justify-content-center pt-3">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => addExperience()}
-                >
-                  Update
-                </button>
-                <button
-                  type="reset"
-                  className="btn btn-light ml-2"
-                  onClick={() => {
-                    setExperience({
-                      company: "",
-                      role: "",
-                      period: "",
-                    });
-                  }}
-                >
-                  Reset Changes
-                </button>
-              </div>
-            </div>
-          </>
+          <EmptyState icon="pi-briefcase" title="No experience added yet" body="Add an internship, part-time job or volunteer role below." />
         )}
-      </div>
-    </>
+      </section>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          addExperience();
+        }}
+        className="tw-rounded-xl tw-bg-paper-deep tw-p-5"
+      >
+        <p className="tw-m-0 tw-mb-4 tw-font-semibold tw-text-ink">Add a role</p>
+        <div className="tw-grid tw-gap-4 sm:tw-grid-cols-[2fr_2fr_1fr]">
+          <TextField label="Company" name="company" placeholder="e.g. Acme Retail" value={experience.company} onChange={set} />
+          <TextField label="Role" name="role" placeholder="e.g. Sales intern" value={experience.role} onChange={set} />
+          <TextField label="Years" name="period" type="number" min="0" placeholder="1" value={experience.period} onChange={set} />
+        </div>
+        <div className="tw-mt-4 tw-flex tw-gap-2">
+          <button type="submit" className={`${primaryBtn} !tw-w-auto !tw-px-6 !tw-py-2.5`}>
+            Add experience
+          </button>
+          <button type="button" onClick={() => setExperience({ company: "", role: "", period: "" })} className={`${secondaryBtn} !tw-w-auto !tw-px-5 !tw-py-2.5`}>
+            Clear
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }
 

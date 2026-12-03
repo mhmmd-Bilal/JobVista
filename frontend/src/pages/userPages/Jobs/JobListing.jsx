@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./JobListing.css";
 import NavbarUi from "../../../components/Navbars/Navbar";
 import { useSelector, useDispatch } from "react-redux";
 
 import "primeicons/primeicons.css";
-import { Button } from "primereact/button";
 import {
   useListJobsMutation,
   useSaveJobsMutation,
@@ -14,21 +13,15 @@ import {
   useUserSearchJobMutation,
 } from "../../../redux/userSlices/userApiSlice";
 import { Paginator } from "primereact/paginator";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import SkeletonUi from "../../../components/Skeleton";
-import TimeAgo from "../../../Utils/TimeAgo";
 import handleBlockedUser from "../../../Utils/handleBlockedUsers.js";
 
-import { TbBulbFilled } from "react-icons/tb";
-import { FaBookOpen, FaSuitcase } from "react-icons/fa";
-import { LiaMoneyBillWaveSolid } from "react-icons/lia";
-import { IoLocationSharp } from "react-icons/io5";
-import { MdManageAccounts } from "react-icons/md";
-import { CgArrowsExpandLeft, CgFileDocument } from "react-icons/cg";
 
 import SearchBar from "./SearchBar.jsx";
 import JobCard from "./JobCard.jsx";
+import JobDetail from "./JobDetail.jsx";
 
 function JobListing() {
   const { userData } = useSelector((state) => state.auth);
@@ -133,8 +126,10 @@ function JobListing() {
         locationQuery.length > 0 ? locationQuery.toLowerCase() : null;
 
       if (searchTextLower === null && searchTextTwoLower === null) {
+        setSearchTags([]);
         return fetchJobs();
       }
+      setSearchTags([searchQuery, locationQuery]);
 
       const filteredJobs = currentJobs.filter((job) => {
         const jobRole = job.jobRole.toLowerCase();
@@ -168,6 +163,17 @@ function JobListing() {
     fetchJobs();
   }, []);
 
+  // Apply a search handed over from the home page (?q=&loc=) once, when jobs first load.
+  const [params] = useSearchParams();
+  const urlSearchApplied = useRef(false);
+  useEffect(() => {
+    if (urlSearchApplied.current || jobs.length === 0) return;
+    urlSearchApplied.current = true;
+    const q = params.get("q") || "";
+    const loc = params.get("loc") || "";
+    if (q || loc) handleSearch(q, loc);
+  }, [jobs]);
+
   useEffect(() => {
     // Set selectedJob to jobs[0] only if it is not already set
     if (!selectedJob && jobs.length > 0) {
@@ -175,316 +181,80 @@ function JobListing() {
     }
   }, [selectedJob, jobs]);
 
+  const toggleSave = (job) => (job.isSaved ? unsaveJob(job._id) : saveJob(job._id));
+
   return (
     <>
       <NavbarUi />
-      <SearchBar jobs={jobs} onSearch={handleSearch} />
-      <div className="container mt-4">
-        {jobs.length > 0 && selectedJob !== undefined ? (
-          <div className="row gutters-sm">
-            <div className="col-md-6">
-              <div className="card">
-                <div className="card-body" style={{ overflowY: "auto" }}>
-                  {isSkeleton ? (
-                    <SkeletonUi />
-                  ) : (
-                    <>
-                      {searchTags.length > 0 ? (
-                        <p className="text-muted">
-                          jobs based on {searchTags[0]},
-                          {searchTags[1] && searchTags[1]}
-                        </p>
-                      ) : (
-                        <p className="text-muted">jobs based on your profile</p>
-                      )}
-
-                      <hr />
-                      {currentJobs.map((job, index) => (
-                        <JobCard
-                          job={job}
-                          handleJobClick={handleJobClick}
-                          saveJob={saveJob}
-                          unsaveJob={unsaveJob}
-                          key={job._id}
-                        ></JobCard>
-                      ))}
-                    </>
-                  )}
-                </div>
-              </div>
-              <div className="card">
-                <Paginator
-                  first={first}
-                  rows={rows}
-                  totalRecords={jobs.length}
-                  onPageChange={(e) => {
-                    setFirst(e.first);
-                    setCurrentPage(e.first / rows);
-                  }}
-                />
-              </div>
-            </div>
-            <div className="col-md-6 d-none d-md-block mb-3">
-              <div className="card">
-                <div className="card-body">
-                  {!isSkeleton ? (
-                    <>
-                      <div className="card">
-                        <div className="card-body">
-                          <h4 className="card-title mb-2">
-                            {selectedJob?.jobRole}
-                          </h4>
-                          <div className="d-flex flex-column">
-                            <p className="text-muted mb-2">
-                              {selectedJob?.company}
-                            </p>
-                            <div className="d-flex align-items-center mb-2">
-                              <i className="pi pi-map-marker"></i>
-                              <span className="ms-2">
-                                {selectedJob?.location}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="d-flex align-items-center mb-2">
-                            <CgFileDocument></CgFileDocument>
-                            <span className="ms-2">
-                              Applicants: {selectedJob?.applicationCount}
-                            </span>
-                          </div>
-                          <div className="d-flex align-items-center mb-3">
-                            posted:
-                            <TimeAgo
-                              createdAt={selectedJob?.createdAt}
-                            ></TimeAgo>
-                          </div>
-                          <div className="d-flex align-items-center mt-2">
-                            <Button
-                              label="Apply Now"
-                              severity="primary"
-                              style={{ borderRadius: "10px" }}
-                              onClick={() =>
-                                navigate(`/applyJob/${selectedJob?._id}`)
-                              }
-                            ></Button>
-                            <div
-                              className="d-flex justify-content-center align-items-center"
-                              style={{
-                                width: "75px",
-                                marginLeft: "10px",
-                                border: "none",
-                                backgroundColor: "#f0f0f0",
-                                padding: "14px",
-                                borderRadius: "10px",
-                                cursor: "pointer",
-                              }}
-                            >
-                              {selectedJob?.isSaved ? (
-                                <i
-                                  className="pi pi-bookmark-fill"
-                                  style={{ cursor: "pointer" }}
-                                  onClick={() => unsaveJob(selectedJob?._id)}
-                                ></i>
-                              ) : (
-                                <i
-                                  className="pi pi-bookmark"
-                                  style={{ cursor: "pointer" }}
-                                  onClick={() => saveJob(selectedJob?._id)}
-                                ></i>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div
-                        className="card mt-3"
-                        style={{
-                          height: "350px",
-                          overflowY: "auto",
-                          overflowX: "hidden",
-                        }}
-                      >
-                        <div className="card-body">
-                          <h5 style={{ fontWeight: "700" }}>
-                            Profile Insights
-                          </h5>
-                          <p className="mb-5" style={{ fontSize: "12px" }}>
-                            Here's how the job qualifications align with your
-                            profile.
-                          </p>
-                          <div
-                            className="d-flex align-items-center"
-                            style={{ fontWeight: "600" }}
-                          >
-                            <TbBulbFilled className="me-2 text-muted" />
-                            Skills
-                          </div>
-                          <div className="d-flex flex-wrap">
-                            {selectedJob.skills.map((skill, index) => (
-                              <div
-                                key={index}
-                                className="d-flex align-items-center badge badge-light m-1 p-3"
-                                style={{
-                                  borderRadius: "12px",
-                                  color: "black",
-                                  fontWeight: "400",
-                                }}
-                              >
-                                <i className="pi pi-star me-1"></i>
-                                {`${skill.skill}`}
-                              </div>
-                            ))}
-                          </div>
-                          <div
-                            className="d-flex align-items-center mt-3"
-                            style={{ fontWeight: "600" }}
-                          >
-                            <FaBookOpen className="me-2 text-muted" />
-                            Education
-                          </div>
-                          <div
-                            className="d-flex align-items-center badge badge-light p-3"
-                            style={{
-                              borderRadius: "10px",
-                              color: "black",
-                              width: "200px",
-                              fontWeight: "500",
-                            }}
-                          >
-                            {selectedJob.qualification}
-                          </div>
-                          <hr />
-
-                          <h5 style={{ fontWeight: "700" }}>Job details</h5>
-                          <p className="mb-5" style={{ fontSize: "12px" }}>
-                            Here's how the job details align with your profile.
-                          </p>
-                          <div
-                            className="d-flex align-items-center mt-3"
-                            style={{ fontWeight: "600" }}
-                          >
-                            <LiaMoneyBillWaveSolid className="me-2 text-muted" />
-                            Pay
-                          </div>
-                          <div
-                            className="d-flex align-items-center badge badge-light p-3"
-                            style={{
-                              borderRadius: "10px",
-                              color: "black",
-                              width: "300px",
-                              fontWeight: "500",
-                            }}
-                          >
-                            {new Intl.NumberFormat("en-IN", {
-                              style: "currency",
-                              currency: "INR",
-                            }).format(
-                              parseInt(selectedJob.salaryRange.minimum)
-                            )}
-                            &nbsp;-&nbsp;
-                            {new Intl.NumberFormat("en-IN", {
-                              style: "currency",
-                              currency: "INR",
-                            }).format(
-                              parseInt(selectedJob.salaryRange.maximum)
-                            )}{" "}
-                            per year
-                          </div>
-
-                          <div
-                            className="d-flex align-items-center mt-3"
-                            style={{ fontWeight: "600" }}
-                          >
-                            <FaSuitcase className="me-2 text-muted" />
-                            job type
-                          </div>
-                          {selectedJob.jobType.map((jobType, index) => (
-                            <div
-                              className="d-flex align-items-center badge badge-light p-3"
-                              style={{
-                                borderRadius: "10px",
-                                color: "black",
-                                fontWeight: "500",
-                                width: "200px",
-                              }}
-                              key={index}
-                            >
-                              {jobType}
-                            </div>
-                          ))}
-                          <div
-                            className="d-flex align-items-center mt-3"
-                            style={{ fontWeight: "600" }}
-                          >
-                            <MdManageAccounts className="me-2 text-muted" />
-                            Experience
-                          </div>
-                          <div
-                            className="d-flex align-items-center badge badge-light p-3"
-                            style={{
-                              borderRadius: "10px",
-                              color: "black",
-                              fontWeight: "500",
-                              width: "200px",
-                            }}
-                          >
-                            {selectedJob.experience.minimum}
-                            &nbsp;-&nbsp;
-                            {selectedJob.experience.maximum} years
-                          </div>
-                          <hr />
-                          <h5 style={{ fontWeight: "700" }}>Location</h5>
-                          <div
-                            className="d-flex align-items-center mt-3"
-                            style={{ fontWeight: "500" }}
-                          >
-                            <IoLocationSharp className="me-2 text-muted" />
-                            {selectedJob.location}
-                          </div>
-                          <hr />
-                          {selectedJob.email !== null &&
-                          selectedJob.mobile !== null ? (
-                            <>
-                              <h5 style={{ fontWeight: "700" }}>
-                                Recruiter Details
-                              </h5>
-                              <div
-                                className="d-flex align-items-center mt-3"
-                                style={{ fontWeight: "500" }}
-                              >
-                                {selectedJob.email} , {selectedJob.mobile}
-                              </div>
-                              <hr />
-                            </>
-                          ) : null}
-                          <h5 style={{ fontWeight: "700" }}>Job Description</h5>
-                          <div
-                            className="d-flex align-items-center badge badge-light p-3"
-                            style={{
-                              borderRadius: "10px",
-                              color: "black",
-                              fontWeight: "500",
-                              width: "auto",
-                              whiteSpace: "pre-line",
-                              wordWrap: "break-word",
-                              lineHeight: "20px",
-                            }}
-                          >
-                            {selectedJob.description}
-                          </div>
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <SkeletonUi />
-                  )}
-                </div>
-              </div>
-            </div>
+      <main className="jv-page">
+        <div className="tw-mx-auto tw-max-w-6xl tw-px-4 sm:tw-px-5">
+          <div className="tw-mb-6">
+            <h1 className="tw-m-0 tw-font-serif tw-text-4xl tw-font-medium tw-text-ink">Find your next role</h1>
           </div>
-        ) : (
-          <p className="text-center">no jobs</p>
-        )}
-      </div>
+          <SearchBar jobs={jobs} onSearch={handleSearch} />
+
+          {isSkeleton ? (
+            <div className="tw-mt-6 tw-grid tw-gap-5 md:tw-grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <SkeletonUi />
+              <div className="tw-hidden md:tw-block"><SkeletonUi /></div>
+            </div>
+          ) : jobs.length > 0 && selectedJob !== undefined ? (
+            <div className="tw-mt-6 tw-grid tw-items-start tw-gap-5 md:tw-grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <section aria-label="Job results">
+                <p className="tw-mb-3 tw-mt-0 tw-text-sm tw-text-ink-soft">
+                  <span className="tw-font-semibold tw-text-ink">{jobs.length}</span>{" "}
+                  {jobs.length === 1 ? "job" : "jobs"}{" "}
+                  {searchTags.length > 0 ? `for ${searchTags.filter(Boolean).join(", ")}` : "matched to your profile"}
+                </p>
+                {currentJobs.map((job) => (
+                  <JobCard
+                    job={job}
+                    active={selectedJob?._id === job._id}
+                    handleJobClick={handleJobClick}
+                    key={job._id}
+                  />
+                ))}
+                {jobs.length > rows && (
+                  <Paginator
+                    first={first}
+                    rows={rows}
+                    totalRecords={jobs.length}
+                    onPageChange={(e) => {
+                      setFirst(e.first);
+                      setCurrentPage(e.first / rows);
+                    }}
+                  />
+                )}
+              </section>
+
+              <aside className="tw-sticky tw-top-[88px] tw-hidden tw-max-h-[calc(100vh-110px)] tw-overflow-y-auto tw-rounded-2xl tw-border tw-border-solid tw-border-rule tw-bg-white tw-p-7 md:tw-block">
+                <JobDetail
+                  job={selectedJob}
+                  onApply={() => navigate(`/applyJob/${selectedJob?._id}`)}
+                  onToggleSave={() => toggleSave(selectedJob)}
+                />
+              </aside>
+            </div>
+          ) : (
+            <div className="tw-mt-6 tw-rounded-2xl tw-border tw-border-dashed tw-border-rule tw-bg-white tw-px-6 tw-py-16 tw-text-center">
+              <span className="tw-mx-auto tw-flex tw-h-12 tw-w-12 tw-items-center tw-justify-center tw-rounded-xl tw-bg-lime">
+                <i className="pi pi-search tw-text-ink" aria-hidden="true" />
+              </span>
+              <h2 className="tw-mb-0 tw-mt-4 tw-font-serif tw-text-2xl tw-font-medium">No jobs found</h2>
+              <p className="tw-mx-auto tw-mb-0 tw-mt-2 tw-max-w-sm tw-text-ink-soft">
+                Try a different role or location, or clear your search to see everything.
+              </p>
+              <button
+                type="button"
+                onClick={() => { setSearchTags([]); fetchJobs(); }}
+                className="tw-mt-6 tw-cursor-pointer tw-rounded-lg tw-border tw-border-solid tw-border-rule tw-bg-white tw-px-5 tw-py-2.5 tw-font-semibold tw-text-ink hover:tw-border-ink"
+              >
+                Show all jobs
+              </button>
+            </div>
+          )}
+        </div>
+      </main>
     </>
   );
 }

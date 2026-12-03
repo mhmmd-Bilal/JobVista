@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "primeicons/primeicons.css";
 import "./Actions.css";
-import Select from "react-select";
 import {
   useGetSkillsMutation,
   useAddSkillsMutation,
@@ -13,6 +12,9 @@ import {
 } from "../../../redux/userSlices/userApiSlice";
 import { toast } from "react-toastify";
 import Loader from "../../../components/Loader";
+
+import { TextField, SelectField, primaryBtn, secondaryBtn } from "../../../components/Auth/Fields";
+import SectionTitle from "../../../components/Profile/SectionTitle";
 
 function Personalinformation({ activeTab, profileData, forChildComponents }) {
   const [jobPreference, setJobPreference] = useState({});
@@ -37,8 +39,8 @@ function Personalinformation({ activeTab, profileData, forChildComponents }) {
       const result = await jobPreferenceAndSkills({
         userId: profileData._id,
       }).unwrap();
-      setJobPreference(result.JobPreference);
-      setSelectedSkills(result.skills.skills);
+      setJobPreference(result.JobPreference ?? null);
+      setSelectedSkills(result.skills?.skills || []);
       setIsloading(false);
     } catch (error) {
       console.log(error?.data?.message || error?.data);
@@ -46,7 +48,8 @@ function Personalinformation({ activeTab, profileData, forChildComponents }) {
   };
 
   useEffect(() => {
-    if (jobPreference !== null) {
+    // null when the user skipped the preference step during sign-up
+    if (jobPreference) {
       setJobTitle(jobPreference.jobTitle);
       setJobType(jobPreference.jobType);
       setMinPay(jobPreference.minPay);
@@ -112,7 +115,7 @@ function Personalinformation({ activeTab, profileData, forChildComponents }) {
 
         fetchjobPreference();
 
-        await forChildComponents();
+        forChildComponents?.();
       } catch (error) {
         toast.error(error?.data?.message || error?.data);
       }
@@ -169,124 +172,70 @@ function Personalinformation({ activeTab, profileData, forChildComponents }) {
   console.log(selectedSkills)
 
   return (
-    <>
-      <div
-        className={`p-2 tab-pane ${
-          activeTab === "personal-information" ? "active" : ""
-        }`}
-        id="followers"
-      >
-        <h5>Job Preference & Skills</h5>
-        <hr />
-        <div className="card p-4">
-          {jobPreference === null ? (
-            <h6>Add job Preference</h6>
-          ) : (
-            <h6>Current job Preference</h6>
-          )}
-          <hr />
-          <div className="form-group mt-1">
-            <label htmlFor="jobTitle">Job Title</label>
-            <MDBInput
-              type="text"
-              className="form-control"
-              id="jobTitle"
-              aria-describedby="fullNameHelp"
-              placeholder="Enter job title"
-              value={jobTitle}
-              onChange={(e) => {
-                setJobTitle(e.target.value);
-              }}
-            ></MDBInput>
-          </div>
-
-          <div className="form-group mt-2">
-            <p>Selected JobType: {jobType ? jobType : "nothing selected"}</p>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="jobtype">Job Type</label>
-            <Select
-              options={jobTypes}
-              value={jobType}
-              onChange={(selectedOption) => setJobType(selectedOption.value)}
-              isSearchable
-            />
-          </div>
-          <div className="form-group mt-2">
-            <label htmlFor="jobtype">Minimum pay</label>
-            <MDBInput
-              type="text"
-              className="form-control"
-              id="jobtype"
-              aria-describedby="fullNameHelp"
-              placeholder="Enter expected ctc"
-              value={minPay}
-              onChange={(e) => {
-                setMinPay(e.target.value);
-              }}
-            ></MDBInput>
-          </div>
-          <div className="d-flex justify-content-center pt-3">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={!jobType && !jobTitle && !minPay}
-              onClick={() => addPreference()}
-            >
-              Update
-            </button>
-            <button
-              type="reset"
-              className="btn btn-light ml-2"
-              onClick={() => fetchjobPreference()}
-            >
-              Reset Changes
-            </button>
-          </div>
+    <div className="tw-space-y-6">
+      <section>
+        <SectionTitle title="Job preference" hint="Used to rank the jobs you see first." />
+        <div className="tw-grid tw-gap-4 sm:tw-grid-cols-2">
+          <TextField label="Role you want" placeholder="e.g. Frontend developer" value={jobTitle || ""} onChange={(e) => setJobTitle(e.target.value)} />
+          <TextField label="Minimum pay per year" prefix="₹" inputMode="numeric" placeholder="e.g. 300000" value={minPay || ""} onChange={(e) => setMinPay(e.target.value)} />
         </div>
+        <fieldset className="tw-m-0 tw-mt-4 tw-border-0 tw-p-0">
+          <legend className="tw-mb-2 tw-p-0 tw-text-[0.8rem] tw-font-semibold tw-text-ink">Job type</legend>
+          <div className="tw-flex tw-flex-wrap tw-gap-2">
+            {jobTypes.map((t) => (
+              <label
+                key={t.value}
+                className={`tw-cursor-pointer tw-rounded-full tw-border tw-border-solid tw-px-4 tw-py-2 tw-text-sm tw-font-medium tw-transition has-[:focus-visible]:tw-ring-4 has-[:focus-visible]:tw-ring-forest/15 ${
+                  jobType === t.value ? "tw-border-forest tw-bg-forest tw-text-white" : "tw-border-rule tw-bg-white tw-text-ink-soft hover:tw-border-ink"
+                }`}
+              >
+                <input type="radio" name="pref-jobtype" className="tw-sr-only" checked={jobType === t.value} onChange={() => setJobType(t.value)} />
+                {t.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="tw-mt-5 tw-flex tw-gap-2">
+          <button type="button" disabled={!jobType && !jobTitle && !minPay} onClick={() => addPreference()} className={`${primaryBtn} !tw-w-auto !tw-px-6 !tw-py-2.5`}>
+            Save preference
+          </button>
+          <button type="button" onClick={() => fetchjobPreference()} className={`${secondaryBtn} !tw-w-auto !tw-px-5 !tw-py-2.5`}>
+            Reset
+          </button>
+        </div>
+      </section>
 
-        <div className="card p-4 mt-2" style={{ minHeight: "400px" }}>
-          <h6>Skills</h6>
-          <hr />
-          {/* <p>{userSkills === false && "you didnt added skills yet"}</p> */}
-          <MDBValidation>
-            <div className="form-group mt-2">
-              <label htmlFor="skills">add skills</label>
-              <Select
-                options={filteredSkillOptions}
-                value={selectedSkill}
-                onChange={handleSkillChange}
-                isSearchable
-              />
-            </div>
-
-            {/* Display the current added skills as tags */}
-            <div className="col-12 mt-3 d-flex flex-wrap ">
-              {selectedSkills?.map((skill, index) => (
-                <div
-                  key={index}
-                  className="col-md-3 col-lg-3 d-flex align-items-center badge badge-light m-1 p-3"
-                  style={{
-                    borderRadius: "12px",
-                    cursor: "pointer",
-                    color: "black",
-                    justifyContent: "space-between", // This will space the content evenly
-                  }}
+      <section className="tw-border-0 tw-border-t tw-border-solid tw-border-rule tw-pt-6">
+        <SectionTitle title="Skills" hint="Recruiters search by these. Changes save instantly." />
+        <SelectField
+          label="Add a skill"
+          options={filteredSkillOptions}
+          getLabel={(o) => o.label}
+          value={null}
+          onChange={handleSkillChange}
+          placeholder="Search skills"
+        />
+        {selectedSkills?.length > 0 ? (
+          <ul className="tw-m-0 tw-mt-4 tw-flex tw-list-none tw-flex-wrap tw-gap-2 tw-p-0">
+            {selectedSkills.map((skill) => (
+              <li key={skill._id} className="tw-inline-flex tw-items-center tw-gap-1 tw-rounded-full tw-bg-forest-light tw-py-1.5 tw-pl-3.5 tw-pr-1.5 tw-text-sm tw-font-medium tw-text-forest">
+                {skill.skill}
+                <button
+                  type="button"
+                  onClick={() => removeSkill(skill._id)}
+                  aria-label={`Remove ${skill.skill}`}
+                  className="tw-flex tw-h-6 tw-w-6 tw-cursor-pointer tw-items-center tw-justify-center tw-rounded-full tw-border-0 tw-bg-transparent tw-text-forest hover:tw-bg-white"
                 >
-                  {`${skill.skill}`}
-                  <i
-                    className="pi pi-times"
-                    style={{ color: "green" }}
-                    onClick={() => removeSkill(skill._id)}
-                  ></i>
-                </div>
-              ))}
-            </div>
-          </MDBValidation>
-        </div>
-      </div>
-    </>
+                  <i className="pi pi-times tw-text-[0.6rem]" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="tw-m-0 tw-mt-4 tw-text-sm tw-text-ink-faint">No skills yet.</p>
+        )}
+      </section>
+    </div>
   );
 }
 

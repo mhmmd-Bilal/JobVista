@@ -1,0 +1,413 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Loaded after every page's own CSS (see main.jsx), so these win ties against Bootstrap/MDB/Prime. */
+:root {
+  --paper: #ffffff;
+  --card: #ffffff;
+  --ink: #0e0f0c;
+  --ink-soft: #55584f;
+  --rule: #e6e6e0;
+  --forest: #0d5c46;
+  --forest-dark: #094535;
+  --brass: #e0562f;
+  --serif: "Newsreader", Georgia, serif;
+  --sans: "Public Sans", system-ui, sans-serif;
+  --radius: 3px;
+  --radius-sm: 6px;
+  --radius-lg: 10px;
+  --muted: #8b8e86;
+  --forest-light: #e3f1ec;
+  --surface: #f5f5f2;
+
+  --bs-primary: var(--forest);
+  --bs-primary-rgb: 13, 92, 70;
+  --bs-body-font-family: var(--sans);
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--paper);
+  --bs-border-color: var(--rule);
+  --bs-border-radius: var(--radius);
+  --bs-border-radius-lg: var(--radius);
+  --bs-link-color: var(--forest);
+  --bs-link-hover-color: var(--forest-dark);
+
+  --mdb-primary: var(--forest);
+  --mdb-primary-rgb: 13, 92, 70;
+  --mdb-font-roboto: var(--sans);
+  --mdb-body-font-family: var(--sans);
+  --mdb-body-bg: var(--paper);
+  --mdb-border-radius: var(--radius);
+
+  --primary-color: var(--forest);
+  --font-family: var(--sans);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+/* Tailwind preflight is off; keep the two base rules every form relies on, even on pages that don't load Bootstrap */
+*, *::before, *::after { box-sizing: border-box; }
+input, button, select, textarea { font-family: inherit; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .h1, .h2, .h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+h4, h5, h6, .h4, .h5, .h6 { font-family: var(--sans); font-weight: 600; color: var(--ink); letter-spacing: -0.005em; }
+a { color: var(--forest); }
+.text-muted { color: var(--muted) !important; }
+
+::selection { background: #d7f36b; }
+
+/* ---------- Cards (Bootstrap, MDB, Prime) ---------- */
+.card, .p-card {
+  background-color: var(--card) !important;
+  border: 1px solid var(--rule) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 1px 2px rgba(14, 15, 12, 0.04) !important;
+}
+.card-header, .card-footer { background: transparent !important; border-color: var(--rule) !important; }
+.card-title { font-family: var(--sans); font-weight: 600; color: var(--ink); }
+.p-card .p-card-title { font-family: var(--serif); font-weight: 600; }
+.shadow, .shadow-sm, .shadow-lg, .shadow-4, .shadow-5, .shadow-1-strong, .shadow-2-strong, .shadow-3-strong { box-shadow: 0 1px 2px rgba(14, 15, 12, 0.05) !important; }
+
+/* ---------- Buttons ---------- */
+.btn, .p-button {
+  border-radius: var(--radius-sm) !important;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none !important;
+  box-shadow: none !important;
+  font-family: var(--sans);
+}
+.btn { padding: 0.55rem 1.1rem; font-size: 0.9rem; }
+.btn-sm { padding: 0.35rem 0.8rem; font-size: 0.82rem; }
+.btn-lg { padding: 0.8rem 1.4rem; font-size: 1rem; }
+.btn-primary, .btn-info, .btn-success {
+  background-color: var(--forest) !important;
+  border-color: var(--forest) !important;
+  color: #fff !important;
+}
+.btn-primary:hover, .btn-info:hover, .btn-success:hover { background-color: var(--forest-dark) !important; border-color: var(--forest-dark) !important; }
+.btn-secondary, .btn-light, .btn-outline-primary, .btn-outline-secondary, .btn-outline-dark, .btn-outline-info {
+  background-color: #fff !important;
+  border: 1px solid var(--rule) !important;
+  color: var(--ink) !important;
+}
+.btn-secondary:hover, .btn-light:hover, .btn-outline-primary:hover, .btn-outline-secondary:hover, .btn-outline-dark:hover, .btn-outline-info:hover { border-color: var(--ink) !important; }
+.btn-dark { background-color: var(--ink) !important; border-color: var(--ink) !important; color: #fff !important; }
+.btn-danger { background-color: #b42318 !important; border-color: #b42318 !important; color: #fff !important; }
+.btn-outline-danger { background: #fff !important; border: 1px solid #f1c7c2 !important; color: #b42318 !important; }
+.btn-warning { background-color: #f5c84c !important; border-color: #f5c84c !important; color: var(--ink) !important; }
+.btn-link { color: var(--forest) !important; }
+
+/* No !important here: pages set inline transparent backgrounds on some Prime buttons */
+.p-button:not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.p-button-secondary):not(.p-button-success):not(.p-button-danger):not(.p-button-warning):not(.p-button-help):not(.p-button-info) {
+  background: var(--forest);
+  border-color: var(--forest);
+}
+.p-button:not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.p-button-secondary):not(.p-button-success):not(.p-button-danger):not(.p-button-warning):not(.p-button-help):not(.p-button-info):enabled:hover {
+  background: var(--forest-dark);
+  border-color: var(--forest-dark);
+}
+.p-button.p-button-success { background: var(--forest); border-color: var(--forest); }
+.p-button.p-button-outlined { color: var(--ink); border-color: var(--rule); background: #fff; }
+.p-button.p-button-outlined:enabled:hover { border-color: var(--ink); background: #fff; color: var(--ink); }
+.p-button.p-button-text { color: var(--ink-soft); }
+.p-button.p-button-text:enabled:hover { background: #f5f5f2; color: var(--ink); }
+.p-button.p-button-danger { background: #b42318; border-color: #b42318; }
+.p-button:focus { box-shadow: 0 0 0 3px rgba(13, 92, 70, 0.18) !important; }
+
+/* ---------- Inputs (Bootstrap, MDB floating labels, Prime) ---------- */
+.form-control, .form-select, .p-inputtext, .p-dropdown, .p-inputnumber-input {
+  border-radius: var(--radius-sm) !important;
+  background-color: #fff;
+  border-color: var(--rule);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+.form-control:hover, .p-inputtext:enabled:hover, .p-dropdown:not(.p-disabled):hover { border-color: #cfcfc7; }
+.form-control:focus, .form-select:focus, .p-inputtext:enabled:focus, .p-dropdown:not(.p-disabled).p-focus {
+  border-color: var(--forest) !important;
+  box-shadow: 0 0 0 4px rgba(13, 92, 70, 0.1) !important;
+}
+.form-label { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+/* MDB outlined inputs draw their border with a "notch"; recolour and round it */
+.form-outline .form-control { padding-top: 0.6rem; padding-bottom: 0.6rem; min-height: 46px; }
+.form-outline .form-control ~ .form-label { padding-top: 0.72rem; color: var(--muted); font-weight: 400; font-size: 0.95rem; }
+.form-outline .form-control ~ .form-notch div { border-color: var(--rule) !important; }
+.form-outline .form-control ~ .form-notch .form-notch-leading { border-radius: var(--radius-sm) 0 0 var(--radius-sm) !important; width: 0.75rem; }
+.form-outline .form-control ~ .form-notch .form-notch-trailing { border-radius: 0 var(--radius-sm) var(--radius-sm) 0 !important; }
+.form-outline .form-control:focus ~ .form-notch .form-notch-leading,
+.form-outline .form-control:focus ~ .form-notch .form-notch-middle,
+.form-outline .form-control:focus ~ .form-notch .form-notch-trailing { border-color: var(--forest) !important; box-shadow: none !important; border-width: 1.5px !important; }
+.form-outline .form-control:focus ~ .form-notch .form-notch-middle { border-top-color: transparent !important; }
+.form-outline .form-control:focus ~ .form-label { color: var(--forest) !important; }
+.form-outline .form-control.active ~ .form-label, .form-outline .form-control:focus ~ .form-label { font-size: 0.8rem; }
+.form-outline textarea.form-control { min-height: 110px; }
+.form-check-input:checked { background-color: var(--forest) !important; border-color: var(--forest) !important; }
+.form-check-input[type="radio"]:checked:after { background-color: #fff !important; border-color: #fff !important; }
+
+.p-dropdown .p-dropdown-label { padding: 0.6rem 0.85rem; }
+.p-dropdown .p-dropdown-trigger { width: 2.5rem; color: var(--muted); }
+.p-dropdown-panel, .p-multiselect-panel, .p-autocomplete-panel {
+  border: 1px solid var(--rule) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 18px 40px -16px rgba(14, 15, 12, 0.3) !important;
+}
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item { border-radius: 6px; margin: 2px 6px; padding: 0.55rem 0.75rem; color: var(--ink-soft); }
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight { background: var(--forest-light); color: var(--forest); }
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover { background: #f5f5f2; color: var(--ink); }
+.p-radiobutton .p-radiobutton-box.p-highlight, .p-checkbox .p-checkbox-box.p-highlight { background: var(--forest); border-color: var(--forest); }
+
+/* ---------- Dialogs ---------- */
+.p-dialog { border-radius: 16px !important; overflow: hidden; box-shadow: 0 30px 80px -20px rgba(14, 15, 12, 0.45) !important; }
+.p-dialog .p-dialog-header { padding: 1.4rem 1.6rem 0.6rem; border: 0; }
+.p-dialog .p-dialog-header .p-dialog-title { font-family: var(--serif); font-weight: 600; font-size: 1.55rem; color: var(--ink); }
+.p-dialog .p-dialog-content { padding: 0.6rem 1.6rem 1.6rem; color: var(--ink-soft); }
+.p-dialog .p-dialog-footer { padding: 1rem 1.6rem; border-top: 1px solid var(--rule); }
+.p-dialog .p-dialog-header-icon { border-radius: 999px !important; color: var(--ink-soft); }
+.p-dialog .p-dialog-header-icon:hover { background: #f5f5f2 !important; color: var(--ink) !important; }
+.p-dialog .p-dialog-content .card { border: 0 !important; box-shadow: none !important; }
+.p-component-overlay, .p-dialog-mask.p-component-overlay { background-color: rgba(14, 15, 12, 0.5) !important; backdrop-filter: blur(2px); }
+.modal-content { border: 0; border-radius: 16px; box-shadow: 0 30px 80px -20px rgba(14, 15, 12, 0.45); }
+.modal-header, .modal-footer { border-color: var(--rule); }
+.modal-title { font-family: var(--serif); font-weight: 600; }
+
+/* ---------- Paginator, chips, tags, tooltips, tabs, sidebar ---------- */
+.p-paginator { background: transparent; border: 0; }
+.p-paginator .p-paginator-pages .p-paginator-page,
+.p-paginator .p-paginator-first, .p-paginator .p-paginator-prev, .p-paginator .p-paginator-next, .p-paginator .p-paginator-last {
+  border-radius: 8px; min-width: 2.4rem; height: 2.4rem; color: var(--ink-soft);
+}
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight { background: var(--ink); color: #fff; }
+.p-paginator .p-paginator-pages .p-paginator-page:not(.p-highlight):hover { background: #ecece7; color: var(--ink); }
+.p-chip { background: var(--forest-light); color: var(--forest); border-radius: 999px; font-size: 0.85rem; font-weight: 500; }
+.p-tag { background: var(--forest); border-radius: 999px; font-weight: 600; }
+.p-tooltip .p-tooltip-text { background: var(--ink); border-radius: 8px; font-size: 0.82rem; padding: 0.45rem 0.7rem; }
+.p-tooltip.p-tooltip-top .p-tooltip-arrow { border-top-color: var(--ink); }
+.p-tooltip.p-tooltip-bottom .p-tooltip-arrow { border-bottom-color: var(--ink); }
+.p-tabview .p-tabview-nav li .p-tabview-nav-link { background: transparent; border-color: transparent; color: var(--muted); font-weight: 600; }
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link { color: var(--ink); border-color: var(--ink); }
+.p-tabview .p-tabview-panels { background: transparent; }
+.p-sidebar { border-radius: 0 16px 16px 0; }
+.p-skeleton { background-color: #ecece7; border-radius: 8px; }
+.p-avatar { background: var(--forest-light); color: var(--forest); }
+
+.nav-tabs { border-bottom: 1px solid var(--rule); }
+.nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 600; text-transform: none; }
+.nav-tabs .nav-link.active, .nav-tabs .nav-link:hover { color: var(--ink); border-bottom-color: var(--ink); background: transparent; }
+.nav-pills .nav-link.active { background: var(--ink); }
+.list-group-item { border-color: var(--rule); }
+.list-group-item.active { background: var(--forest); border-color: var(--forest); }
+.badge.bg-primary, .badge.bg-info, .badge-primary { background: var(--forest) !important; }
+.badge { border-radius: 999px; font-weight: 600; }
+.dropdown-menu { border: 1px solid var(--rule); border-radius: var(--radius-sm); box-shadow: 0 18px 40px -16px rgba(14, 15, 12, 0.3); }
+.dropdown-item.active, .dropdown-item:active { background: var(--forest); }
+.progress-bar { background-color: var(--forest); }
+hr { border-color: var(--rule); opacity: 1; }
+
+/* Visible keyboard focus for anything clickable */
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+/* ---------- Tables (admin) ---------- */
+.table { --bs-table-bg: #fff; --bs-table-hover-bg: #f7f7f4; --bs-table-striped-bg: #fafaf8; color: var(--ink); font-size: 0.92rem; }
+.table > :not(caption) > * > * { padding: 0.85rem 1rem; border-color: var(--rule); vertical-align: middle; }
+.table > thead th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-weight: 600; background: #fafaf8; }
+
+/* ---------- Toasts ---------- */
+.Toastify__toast { border-radius: 12px; font-family: var(--sans); font-size: 0.92rem; }
+.Toastify__toast-theme--colored.Toastify__toast--success { background: var(--forest); }
+.Toastify__toast-theme--colored.Toastify__toast--error { background: #b42318; }
+.Toastify__toast-theme--colored.Toastify__toast--info { background: var(--ink); }
+
+/* Preflight is off, so borders default to 3px ("medium"): keep tw-divide-* lists to a single hairline between rows */
+[class*="tw-divide-"] > :not([hidden]) ~ :not([hidden]) {
+  border-left-width: 0;
+  border-right-width: 0;
+}
+
+/* Space under the fixed site navbar on inner pages */
+.jv-page { padding-top: 92px; padding-bottom: 48px; }
+
+/* ================= Motion system =================
+   One easing family: --ease-out for things arriving, --ease-wipe for masks and rules that draw across.
+   Everything here is switched off by the reduced-motion block at the end of the file. */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-wipe: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Entrance motion for the home page */
+@keyframes jv-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.jv-rise { animation: jv-rise 0.8s var(--ease-out) both; }
+
+/* Route change: content fades up, the fixed header stays put. `backwards` so nothing lingers on the element afterwards. */
+@keyframes jv-route-in { from { opacity: 0; transform: translateY(6px); } }
+.jv-route > :not(header) { animation: jv-route-in 0.45s var(--ease-out) backwards; }
+
+/* Headline split into masked words; each word slides up out of its own mask */
+@keyframes jv-word-up { from { transform: translateY(110%); } }
+.jv-word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.06em 0.14em 0; margin: 0 -0.06em -0.14em 0; }
+.jv-word > span { display: inline-block; animation: jv-word-up 0.95s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 75ms + 100ms); }
+
+/* Highlighter stroke that draws left to right */
+@keyframes jv-wipe { from { transform: scaleX(0); } }
+.jv-mark { transform-origin: left center; animation: jv-wipe 0.8s var(--ease-wipe) 0.7s both; }
+
+/* Image unveil: a mask opens top to bottom */
+@keyframes jv-unveil { from { clip-path: inset(0 0 100% 0 round 6px); } to { clip-path: inset(0 round 6px); } }
+.jv-unveil { animation: jv-unveil 1.2s var(--ease-wipe) 0.25s both; }
+
+/* Scroll cue */
+@keyframes jv-cue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.jv-cue-line { animation: jv-cue 2.2s var(--ease-wipe) infinite; }
+
+/* Typographic ticker: two identical copies, shifted by half its width for a seamless loop */
+@keyframes jv-marquee { to { transform: translateX(-50%); } }
+.jv-marquee { display: flex; width: max-content; animation: jv-marquee 45s linear infinite; }
+.jv-marquee:hover, .jv-marquee:focus-within { animation-play-state: paused; }
+
+/* Scroll reveals driven by useReveal(): the container gets .is-in, children use --i for their stagger */
+[data-reveal] .jv-up, [data-reveal].jv-up {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s var(--ease-out), transform 0.9s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+[data-reveal] .jv-tile {
+  clip-path: inset(0 0 100% 0 round 6px);
+  transition: clip-path 1.15s var(--ease-wipe);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+[data-reveal] .jv-tile figcaption {
+  transform: translateX(-101%);
+  transition: transform 0.6s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 110ms + 750ms);
+}
+/* Ruled rows: the rule draws in, then the row's content rises */
+.jv-row { position: relative; }
+.jv-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--line, var(--rule));
+  transform-origin: left center;
+}
+[data-reveal] .jv-row::before, [data-reveal].jv-row::before {
+  transform: scaleX(0);
+  transition: transform 1s var(--ease-wipe) calc(var(--i, 0) * 60ms);
+}
+[data-reveal] .jv-row > *, [data-reveal].jv-row > * {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s var(--ease-out), transform 0.8s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms + 200ms);
+}
+.is-in .jv-up, .jv-up.is-in,
+.is-in .jv-row > *, .jv-row.is-in > *,
+.is-in .jv-tile figcaption { opacity: 1; transform: none; }
+.is-in .jv-row::before, .jv-row.is-in::before { transform: none; }
+.is-in .jv-tile { clip-path: inset(0 round 6px); }
+
+/* Parallax drift tied to the element's own trip through the viewport (no JS; unsupported browsers keep a still image) */
+@keyframes jv-drift { from { transform: translateY(-5%) scale(1.12); } to { transform: translateY(5%) scale(1.12); } }
+@supports (animation-timeline: view()) {
+  .jv-parallax { animation: jv-drift linear both; animation-timeline: view(); animation-range: cover; }
+}
+
+/* Magnetic CTA: JS sets the transform, this eases it back */
+.jv-magnetic { transition: transform 0.45s var(--ease-out), background-color 0.2s, color 0.2s; }
+
+/* Press feedback on every button family */
+.btn, .p-button { transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.12s var(--ease-out); }
+.btn:active, .p-button:active, .jv-press:active { transform: scale(0.97); }
+.jv-press { transition: transform 0.12s var(--ease-out), background-color 0.2s, color 0.2s; }
+
+/* Nav: active rule draws in; mobile menu drops in */
+.jv-nav-rule { transform: scaleX(0); transform-origin: left center; transition: transform 0.35s var(--ease-out), background-color 0.2s; }
+.tw-group:hover .jv-nav-rule { transform: scaleX(1); }
+.jv-nav-rule.is-active { transform: scaleX(1); animation: jv-wipe 0.5s var(--ease-wipe) both; }
+@keyframes jv-drop { from { opacity: 0; transform: translateY(-8px); } }
+.jv-drop { animation: jv-drop 0.3s var(--ease-out) both; }
+@keyframes jv-load { from { transform: scaleX(0); } }
+.jv-load { transform-origin: left center; animation: jv-load 0.9s var(--ease-wipe) both; }
+
+/* Scroll reveal with no JavaScript: browsers with scroll-driven animations fade sections in; others just show them. */
+@supports (animation-timeline: view()) {
+  .jv-reveal {
+    animation: jv-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+/* ================= Chat ================= */
+/* Typing dots: three dots rising in turn */
+.jv-typing { display: inline-flex; gap: 4px; align-items: center; }
+.jv-typing > span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: jv-dot 1.2s ease-in-out infinite; }
+.jv-typing > span:nth-child(2) { animation-delay: 0.15s; }
+.jv-typing > span:nth-child(3) { animation-delay: 0.3s; }
+.jv-typing--sm > span { width: 4px; height: 4px; background: currentColor; }
+@keyframes jv-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* New bubbles grow from the corner they're anchored to */
+@keyframes jv-bubble { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+.jv-bubble-out { transform-origin: bottom right; animation: jv-bubble 0.32s var(--ease-out) both; }
+.jv-bubble-in { transform-origin: bottom left; animation: jv-bubble 0.32s var(--ease-out) both; }
+
+/* Opening a conversation */
+@keyframes jv-panel { from { opacity: 0; transform: translateX(10px); } }
+.jv-panel-in { animation: jv-panel 0.3s var(--ease-out); }
+
+/* Conversation list cascades in once */
+.jv-list-in { animation: jv-rise 0.5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
+
+/* Unread badge pops when it appears or changes */
+@keyframes jv-pop { from { transform: scale(0.4); } 60% { transform: scale(1.15); } }
+.jv-pop { animation: jv-pop 0.35s var(--ease-out); }
+
+/* "Live" dot breathes */
+@keyframes jv-live { 0% { box-shadow: 0 0 0 0 rgba(13, 92, 70, 0.45); } 100% { box-shadow: 0 0 0 6px rgba(13, 92, 70, 0); } }
+.jv-live { animation: jv-live 1.8s ease-out infinite; }
+
+/* Loading placeholders */
+@keyframes jv-shimmer { to { background-position: -200% 0; } }
+.jv-shimmer { background: linear-gradient(90deg, #ecece6 25%, #f6f6f2 50%, #ecece6 75%); background-size: 200% 100%; animation: jv-shimmer 1.4s linear infinite; }
+
+/* Faint ruled-paper texture behind the thread */
+.jv-thread { background-color: #fafaf7; background-image: radial-gradient(rgba(14, 15, 12, 0.045) 1px, transparent 1px); background-size: 18px 18px; }
+
+/* Composer grows with its content (supported browsers), up to about six lines */
+.jv-autogrow { field-sizing: content; min-height: 2.6rem; max-height: 9.5rem; }
+
+/* Photo credit line, used under editorial images */
+.jv-credit { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.01em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  [data-reveal] .jv-up, [data-reveal].jv-up, [data-reveal] .jv-row > *, [data-reveal].jv-row > *, [data-reveal] .jv-tile figcaption { opacity: 1; transform: none; }
+  [data-reveal] .jv-row::before, [data-reveal].jv-row::before { transform: none; }
+  [data-reveal] .jv-tile { clip-path: none; }
+  .jv-marquee { width: auto; }
+  .jv-marquee-set { flex-wrap: wrap; }
+  .jv-marquee-set[aria-hidden] { display: none; }
+}
